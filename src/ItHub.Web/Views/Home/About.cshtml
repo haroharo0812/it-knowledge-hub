@@ -1,0 +1,94 @@
+@model AboutViewModel
+
+<section class="hero">
+    <div class="container hero-inner" style="padding-bottom:2.6rem">
+        <span class="eyebrow">プロフィール</span>
+        <h1>@Model.OwnerName</h1>
+        <p class="lead" style="margin-bottom:1rem">@Model.OwnerRole</p>
+        <p class="text-muted" style="max-width:70ch">@Model.OwnerBio</p>
+    </div>
+</section>
+
+<div class="page">
+    <div class="container">
+        <partial name="_Flash" />
+
+        <div class="grid" style="grid-template-columns:minmax(0,1.6fr) minmax(260px,1fr);align-items:start;gap:2.4rem">
+            <div>
+                <h2 style="margin-top:0">できること</h2>
+                <div class="grid grid-2">
+                    @foreach (var o in Model.Offerings)
+                    {
+                        <div class="card">
+                            <div style="font-size:1.3rem;line-height:1;margin-bottom:.5rem">@o.Icon</div>
+                            <h3 class="card-title">@o.Title</h3>
+                            <p class="text-muted text-sm" style="margin:0">@o.Description</p>
+                        </div>
+                    }
+                </div>
+
+                <h2>仕事の進め方</h2>
+                <div class="card stack">
+                    <p>
+                        <b>小さく動くものを先に出します。</b>
+                        完成形を長く待っていただくより、途中の状態を見ていただいて方向を確かめるほうが、
+                        結果として早く着地します。
+                    </p>
+                    <p>
+                        <b>確定した事実と、推測を分けて書きます。</b>
+                        調査系のご依頼では、出典の URL と確認日を必ず添えます。
+                        分からないことは「分からない」と明記します。
+                    </p>
+                    <p>
+                        <b>読み手が受け取れる分量に落とします。</b>
+                        網羅的な資料より、まず 1 枚。必要になった人が詳細を辿れる形にします。
+                    </p>
+                </div>
+            </div>
+
+            <aside class="stack">
+                <div class="panel">
+                    <div class="panel-head">スキル</div>
+                    <div class="panel-body">
+                        @foreach (var group in Model.SkillGroups)
+                        {
+                            <h4 class="text-xs text-faint" style="letter-spacing:.06em;margin:.2rem 0 .5rem">@group.Key</h4>
+                            @foreach (var s in group)
+                            {
+                                <div class="skill-row">
+                                    <div>
+                                        <div style="font-size:.88rem">@s.Name</div>
+                                        @if (!string.IsNullOrWhiteSpace(s.Note))
+                                        {
+                                            <div class="text-xs text-faint">@s.Note</div>
+                                        }
+                                    </div>
+                                    <div class="level" title="習熟度 @s.Level / 5">
+                                        @for (var i = 1; i <= 5; i++)
+                                        {
+                                            <i class="@(i <= s.Level ? "on" : "")"></i>
+                                        }
+                                    </div>
+                                </div>
+                            }
+                        }
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-head">ご連絡</div>
+                    <div class="panel-body stack">
+                        <p class="text-sm text-muted" style="margin:0">@Model.ResponseNote</p>
+                        @if (!string.IsNullOrWhiteSpace(Model.ContactEmail))
+                        {
+                            <p class="mono text-sm" style="margin:0">@Model.ContactEmail</p>
+                        }
+                        <a class="btn btn-primary btn-block" asp-controller="Request" asp-action="Index">
+                            依頼チケットを発行する
+                        </a>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+</div>

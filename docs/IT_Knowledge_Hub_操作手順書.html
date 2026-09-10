@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>IT Knowledge Hub 操作手順書</title>
+<style>
+:root{
+  --ink:#16202e; --ink-strong:#0a1220; --muted:#5b6b81; --faint:#8494a8;
+  --line:#dde4ed; --line-strong:#c3cede; --paper:#ffffff; --bg:#f6f8fb; --bg2:#f0f4f9;
+  --accent:#2563eb; --accent-soft:#e8effd; --green:#0f9d58; --green-soft:#e6f5ec;
+  --amber:#b45309; --amber-soft:#fdf1e0; --red:#c62828; --red-soft:#fdeaea;
+  --purple:#6d28d9; --purple-soft:#f0e9fd;
+  --font:system-ui,-apple-system,"Segoe UI","Yu Gothic UI","Hiragino Kaku Gothic ProN","Noto Sans JP",Meiryo,sans-serif;
+  --mono:"Cascadia Mono",Consolas,"SF Mono",monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:1rem}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.85;font-feature-settings:"palt" 1;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+
+.shell{display:grid;grid-template-columns:280px minmax(0,1fr);max-width:1400px;margin:0 auto;align-items:start}
+.toc{position:sticky;top:0;max-height:100vh;overflow-y:auto;padding:2rem 1.2rem 3rem;border-right:1px solid var(--line);background:var(--paper)}
+.toc .doc-kind{font-size:.7rem;letter-spacing:.14em;color:var(--green);font-weight:700}
+.toc h2{font-size:1.05rem;margin:.3rem 0 1.2rem;line-height:1.4}
+.toc ol{list-style:none;margin:0;padding:0;counter-reset:sec}
+.toc > ol > li{counter-increment:sec}
+.toc > ol > li > a::before{content:counter(sec) ". ";color:var(--faint);font-variant-numeric:tabular-nums}
+.toc a{display:block;padding:.3rem .5rem;border-radius:6px;color:var(--muted);font-size:.83rem;line-height:1.5}
+.toc a:hover{background:var(--bg2);color:var(--ink-strong);text-decoration:none}
+.toc ol ol{margin:.1rem 0 .4rem .85rem}
+.toc ol ol a{font-size:.78rem;padding:.18rem .5rem;color:var(--faint)}
+
+main{background:var(--paper);padding:2.6rem 3.2rem 6rem;min-width:0;border-left:1px solid var(--line)}
+.cover{border-bottom:2px solid var(--green);padding-bottom:1.6rem;margin-bottom:2.4rem}
+.cover .kind{display:inline-block;background:var(--green);color:#fff;font-size:.72rem;letter-spacing:.16em;padding:.2rem .7rem;border-radius:3px;font-weight:700}
+.cover h1{font-size:2rem;margin:.9rem 0 .4rem;letter-spacing:-.01em;line-height:1.35}
+.cover .sub{color:var(--muted);font-size:1rem;margin:0}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.1rem 1.6rem;margin-top:1.6rem;font-size:.84rem}
+.meta div{display:flex;gap:.7rem;padding:.22rem 0;border-bottom:1px dotted var(--line)}
+.meta dt{color:var(--faint);min-width:6.5em}
+.meta dd{margin:0;color:var(--ink)}
+
+h2{font-size:1.35rem;margin:3.2rem 0 1rem;padding:.55rem 0 .55rem .9rem;border-left:5px solid var(--green);background:linear-gradient(90deg,var(--bg2),transparent);line-height:1.4}
+h2:first-of-type{margin-top:1.6rem}
+h3{font-size:1.06rem;margin:2.1rem 0 .7rem;padding-bottom:.3rem;border-bottom:1px solid var(--line)}
+h4{font-size:.95rem;margin:1.5rem 0 .5rem;color:var(--ink-strong)}
+p{margin:0 0 .95em}
+ul,ol{padding-left:1.5em;margin:0 0 1.1em}
+li{margin:.28em 0}
+code{font-family:var(--mono);font-size:.87em;background:var(--bg2);border:1px solid var(--line);border-radius:4px;padding:.08em .4em;color:#0b4a8f}
+pre{background:#0f141c;color:#e6edf5;border-radius:10px;padding:1rem 1.15rem;overflow-x:auto;font-family:var(--mono);font-size:.82rem;line-height:1.7;margin:1rem 0}
+pre code{background:none;border:0;color:inherit;padding:0;font-size:1em}
+pre .c{color:#7f96b0}
+
+table{width:100%;border-collapse:collapse;font-size:.85rem;margin:1rem 0 1.4rem;background:var(--paper)}
+th,td{border:1px solid var(--line);padding:.5rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--bg2);font-weight:700;color:var(--ink-strong);white-space:nowrap}
+td.mono,th.mono{font-family:var(--mono);font-size:.8rem}
+tbody tr:nth-child(even){background:#fbfcfe}
+.tw{overflow-x:auto;margin:1rem 0 1.4rem}
+.tw table{margin:0}
+
+.note,.warn,.ok,.tip{border-radius:9px;padding:.85rem 1.1rem;margin:1.2rem 0;font-size:.9rem;border:1px solid}
+.note{background:var(--accent-soft);border-color:#bcd4fb}
+.warn{background:var(--amber-soft);border-color:#f3d3a0}
+.ok{background:var(--green-soft);border-color:#b8e2c8}
+.tip{background:var(--purple-soft);border-color:#d5c4fa}
+.note b,.warn b,.ok b,.tip b{display:block;margin-bottom:.25rem}
+.note>:last-child,.warn>:last-child,.ok>:last-child,.tip>:last-child{margin-bottom:0}
+
+.steps{counter-reset:step;list-style:none;padding:0;margin:1.2rem 0}
+.steps > li{counter-increment:step;position:relative;padding:0 0 1.1rem 3rem;margin:0}
+.steps > li::before{
+  content:counter(step);position:absolute;left:0;top:.15rem;width:1.9rem;height:1.9rem;
+  border-radius:50%;background:var(--green);color:#fff;font-weight:700;font-size:.85rem;
+  display:grid;place-items:center;font-family:var(--font)
+}
+.steps > li::after{content:"";position:absolute;left:.93rem;top:2.15rem;bottom:.1rem;width:2px;background:var(--line)}
+.steps > li:last-child::after{display:none}
+.steps > li > b{display:block;color:var(--ink-strong);margin-bottom:.15rem}
+.steps p{margin:0 0 .5em}
+.steps ul{margin:.3em 0 .6em}
+
+.badge{display:inline-block;padding:.08em .55em;border-radius:99px;font-size:.74rem;font-weight:700;border:1px solid;white-space:nowrap}
+.b-pub{background:var(--green-soft);color:var(--green);border-color:#9fd8b4}
+.b-unl{background:var(--amber-soft);color:var(--amber);border-color:#eec48a}
+.b-mem{background:var(--accent-soft);color:var(--accent);border-color:#a9c7fa}
+.b-pri{background:var(--red-soft);color:var(--red);border-color:#efb3b3}
+.b-neutral{background:var(--bg2);color:var(--muted);border-color:var(--line-strong)}
+
+.ui{display:inline-block;padding:.05em .5em;border:1px solid var(--line-strong);border-radius:5px;background:var(--bg2);font-size:.85em;font-weight:600;color:var(--ink-strong);white-space:nowrap}
+.path{font-family:var(--mono);font-size:.85em;color:var(--muted)}
+.path b{color:var(--ink-strong)}
+
+figure{margin:1.4rem 0 1.8rem}
+figure svg{display:block;width:100%;height:auto;background:var(--paper);border:1px solid var(--line);border-radius:10px}
+figcaption{font-size:.8rem;color:var(--faint);margin-top:.5rem;text-align:center}
+
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:1.1rem;margin:1.2rem 0}
+.card{border:1px solid var(--line);border-radius:10px;padding:1rem 1.15rem;background:var(--paper)}
+.card h4{margin-top:0}
+.card p:last-child{margin-bottom:0}
+
+.qa{border:1px solid var(--line);border-radius:10px;margin:.8rem 0;overflow:hidden}
+.qa summary{padding:.7rem 1rem;background:var(--bg2);cursor:pointer;font-weight:700;color:var(--ink-strong);font-size:.92rem}
+.qa[open] summary{border-bottom:1px solid var(--line)}
+.qa .body{padding:.9rem 1.1rem}
+.qa .body>:last-child{margin-bottom:0}
+
+footer.docfoot{margin-top:4rem;padding-top:1.2rem;border-top:1px solid var(--line);font-size:.78rem;color:var(--faint);display:flex;justify-content:space-between;flex-wrap:wrap;gap:.6rem}
+
+@media (max-width:980px){
+  .shell{grid-template-columns:1fr}
+  .toc{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--line)}
+  main{padding:1.6rem 1.2rem 3rem;border-left:0}
+}
+@media print{
+  body{background:#fff;font-size:10.5pt}
+  .shell{display:block;max-width:none}
+  .toc{display:none}
+  main{border:0;padding:0}
+  h2{break-after:avoid;page-break-after:avoid}
+  table,figure,pre,.note,.warn,.ok,.tip,.steps>li{break-inside:avoid;page-break-inside:avoid}
+  .qa{border:0}.qa summary{background:none;border-bottom:1px solid var(--line)}
+  .qa .body{display:block!important}
+  a{color:var(--ink);text-decoration:none}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<nav class="toc">
+  <div class="doc-kind">OPERATION MANUAL</div>
+  <h2>IT Knowledge Hub 操作手順書</h2>
+  <ol>
+    <li><a href="#s1">この手順書について</a></li>
+    <li><a href="#s2">起動と停止</a>
+      <ol>
+        <li><a href="#s2-1">起動する</a></li>
+        <li><a href="#s2-2">停止する</a></li>
+        <li><a href="#s2-3">アカウント</a></li>
+      </ol>
+    </li>
+    <li><a href="#s3">サイト訪問者の操作</a>
+      <ol>
+        <li><a href="#s3-1">記事を探して読む</a></li>
+        <li><a href="#s3-2">依頼チケットを発行する</a></li>
+        <li><a href="#s3-3">進捗を照会する・追記する</a></li>
+        <li><a href="#s3-4">メンバー登録する</a></li>
+      </ol>
+    </li>
+    <li><a href="#s4">管理者の操作 — 依頼対応</a>
+      <ol>
+        <li><a href="#s4-1">ログインする</a></li>
+        <li><a href="#s4-2">ダッシュボードの見方</a></li>
+        <li><a href="#s4-3">依頼に対応する一連の流れ</a></li>
+        <li><a href="#s4-4">返信と社内メモ</a></li>
+        <li><a href="#s4-5">実績として公開する</a></li>
+        <li><a href="#s4-6">照会キーを再発行する</a></li>
+      </ol>
+    </li>
+    <li><a href="#s5">管理者の操作 — 記事</a>
+      <ol>
+        <li><a href="#s5-1">記事を書いて公開する</a></li>
+        <li><a href="#s5-2">公開範囲の選び方</a></li>
+        <li><a href="#s5-3">リンク限定で特定の相手に送る</a></li>
+        <li><a href="#s5-4">カテゴリとタグ</a></li>
+      </ol>
+    </li>
+    <li><a href="#s6">管理者の操作 — サイト</a>
+      <ol>
+        <li><a href="#s6-1">提供メニュー</a></li>
+        <li><a href="#s6-2">実績とスキル</a></li>
+        <li><a href="#s6-3">サイト設定</a></li>
+        <li><a href="#s6-4">メンバー管理</a></li>
+        <li><a href="#s6-5">操作履歴</a></li>
+      </ol>
+    </li>
+    <li><a href="#s7">運用</a>
+      <ol>
+        <li><a href="#s7-1">バックアップ</a></li>
+        <li><a href="#s7-2">データを作り直す</a></li>
+        <li><a href="#s7-3">動作確認テスト</a></li>
+        <li><a href="#s7-4">公開前にやること</a></li>
+      </ol>
+    </li>
+    <li><a href="#s8">困ったときは</a></li>
+    <li><a href="#s9">付録：早見表</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<header class="cover">
+  <span class="kind">操作手順書</span>
+  <h1>IT Knowledge Hub<br />操作手順書</h1>
+  <p class="sub">サイト訪問者と管理者、それぞれの操作を画面の流れどおりに説明します</p>
+  <div class="meta">
+    <div><dt>版数</dt><dd>1.0</dd></div>
+    <div><dt>作成日</dt><dd>2026-09-10</dd></div>
+    <div><dt>対象</dt><dd>ローカル検証環境</dd></div>
+    <div><dt>URL</dt><dd>http://localhost:5285</dd></div>
+  </div>
+</header>
+
+<!-- ============================================================ -->
+<h2 id="s1">1. この手順書について</h2>
+
+<p>
+本書は <b>IT Knowledge Hub</b> の使い方をまとめたものです。設計の内容は別冊
+<code>docs/IT_Knowledge_Hub_設計書.html</code> を参照してください。
+</p>
+
+<div class="tw">
+<table>
+  <thead><tr><th style="width:12em">章</th><th style="width:9em">読む人</th><th>内容</th></tr></thead>
+  <tbody>
+    <tr><td>2. 起動と停止</td><td>管理者</td><td>ローカル環境でサイトを立ち上げる</td></tr>
+    <tr><td>3. サイト訪問者の操作</td><td>管理者<br />（案内用）</td><td>依頼者がどう使うか。問い合わせを受けたときの説明用</td></tr>
+    <tr><td>4〜6. 管理者の操作</td><td>管理者</td><td>依頼対応、記事の公開、サイトの設定</td></tr>
+    <tr><td>7. 運用</td><td>管理者</td><td>バックアップ、データの作り直し、公開前の確認</td></tr>
+    <tr><td>8. 困ったときは</td><td>管理者</td><td>起動しない、ログインできない、などの対処</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3>表記のきまり</h3>
+<ul>
+  <li><span class="ui">保存する</span> のような枠つきの語は、画面上のボタンや項目名です</li>
+  <li><span class="path">管理コンソール &gt; <b>依頼チケット</b> &gt; 詳細</span> は画面の場所を表します</li>
+  <li><span class="badge b-pub">公開</span> <span class="badge b-unl">リンク限定</span> <span class="badge b-mem">登録者限定</span> <span class="badge b-pri">非公開</span> は公開範囲のバッジで、画面上の表示と同じ色です</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="s2">2. 起動と停止</h2>
+
+<h3 id="s2-1">2.1 起動する</h3>
+
+<ol class="steps">
+  <li>
+    <b>エクスプローラーでフォルダーを開く</b>
+    <p class="path">C:\Users\HideoA\Desktop\Calude\it-knowledge-hub</p>
+  </li>
+  <li>
+    <b><code>start.cmd</code> をダブルクリックする</b>
+    <p>黒いコンソール画面が開き、次の順で処理が進みます。</p>
+    <ul>
+      <li>専用 SQL Server インスタンス <code>(localdb)\ItHub</code> の確認（無ければ作成、停止していれば起動）</li>
+      <li>アプリのビルド</li>
+      <li>起動と、既定のブラウザーの立ち上げ</li>
+    </ul>
+  </li>
+  <li>
+    <b>ブラウザーで <code>http://localhost:5285</code> が表示されれば成功</b>
+    <p>コンソールに <code>Now listening on: http://localhost:5285</code> と出ていれば起動できています。</p>
+  </li>
+</ol>
+
+<div class="warn">
+  <b>ターミナルから実行する場合は書き方に注意</b>
+  PowerShell で <code>start.cmd</code> とだけ入力しても動きません。PowerShell は現在のフォルダーを探索しないためです。
+  次のいずれかで実行してください。
+  <pre><code><span class="c"># フォルダーへ移動してから、先頭に .\ を付ける</span>
+cd C:\Users\HideoA\Desktop\Calude\it-knowledge-hub
+.\start.cmd
+
+<span class="c"># またはフルパスで指定する</span>
+& "C:\Users\HideoA\Desktop\Calude\it-knowledge-hub\start.cmd"</code></pre>
+  ダブルクリックでの起動なら、この違いを気にする必要はありません。
+</div>
+
+<div class="note">
+  <b>初回だけ時間がかかります</b>
+  1 回目の起動ではデータベースの作成と初期データの投入が走るため、30 秒ほどかかることがあります。
+  2 回目以降は数秒です。
+</div>
+
+<h3 id="s2-2">2.2 停止する</h3>
+<ul>
+  <li><b>アプリを止める</b>：起動したコンソール画面で <code>Ctrl</code> + <code>C</code>。または画面を閉じる</li>
+  <li><b>データベースも止める</b>：<code>stop-db.cmd</code> をダブルクリック。PC の常駐プロセスを減らしたいときに使います（次回 <code>start.cmd</code> で自動的に起動し直されます）</li>
+</ul>
+
+<h3 id="s2-3">2.3 アカウント</h3>
+<div class="tw">
+<table>
+  <thead><tr><th style="width:8em">役割</th><th style="width:14em">メールアドレス</th><th style="width:10em">パスワード</th><th>できること</th></tr></thead>
+  <tbody>
+    <tr><td>管理者</td><td class="mono">admin@localhost</td><td class="mono">Admin#2026</td><td>管理コンソールのすべて</td></tr>
+    <tr><td>メンバー</td><td class="mono">member@localhost</td><td class="mono">Member#2026</td><td>登録者限定コンテンツの閲覧（動作確認用）</td></tr>
+  </tbody>
+</table>
+</div>
+<div class="warn">
+  <b>公開前に必ずパスワードを変更してください</b>
+  初期パスワードは <code>src\ItHub.Web\appsettings.json</code> の <code>Seed</code> セクションに書かれています。
+  この値は<b>データベースを作り直したときにだけ</b>使われます。
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s3">3. サイト訪問者の操作</h2>
+<p>ログインしていない訪問者ができることです。依頼者から問い合わせを受けたときの説明にも使えます。</p>
+
+<h3 id="s3-1">3.1 記事を探して読む</h3>
+<ol class="steps">
+  <li><b>ヘッダーの <span class="ui">ナレッジ</span> を押す</b><p>公開中の記事が新しい順に並びます。</p></li>
+  <li>
+    <b>絞り込む</b>
+    <ul>
+      <li>キーワード欄に入力して <span class="ui">検索</span>（タイトル・要約・本文が対象）</li>
+      <li>カテゴリのボタンを押すとそのカテゴリだけに絞られます。もう一度押すと解除</li>
+      <li><span class="ui">#タグ名</span> を押すとタグで絞られます</li>
+      <li>右上のプルダウンで <span class="ui">新しい順</span> / <span class="ui">よく読まれた順</span> / <span class="ui">古い順</span> を切り替え</li>
+    </ul>
+    <p>絞り込みを全部外すには <span class="ui">絞り込みを解除</span> を押します。</p>
+  </li>
+  <li><b>タイトルを押して本文を読む</b><p>右側に見出しから作られた目次が出ます。押すとその位置へ移動します。</p></li>
+</ol>
+<div class="tip">
+  <b>右上の <span class="ui">☀</span> で配色を切り替えられます</b>
+  ダークとライトを行き来でき、選んだ状態はブラウザーに記憶されます。
+</div>
+
+<h3 id="s3-2">3.2 依頼チケットを発行する</h3>
+
+<figure>
+<svg viewBox="0 0 880 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="依頼フォームの構成">
+  <rect x="20" y="20" width="530" height="210" rx="10" fill="#ffffff" stroke="#c3cede"/>
+  <text x="40" y="46" font-family="sans-serif" font-size="13" font-weight="700" fill="#0a1220">お仕事のご依頼</text>
+
+  <rect x="40" y="60" width="150" height="34" rx="6" fill="#e8effd" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="115" y="82" font-family="sans-serif" font-size="11" fill="#0a1220" text-anchor="middle">● 相談・壁打ち</text>
+  <rect x="200" y="60" width="150" height="34" rx="6" fill="#ffffff" stroke="#c3cede"/>
+  <text x="275" y="82" font-family="sans-serif" font-size="11" fill="#5b6b81" text-anchor="middle">○ 見積依頼</text>
+  <rect x="360" y="60" width="150" height="34" rx="6" fill="#ffffff" stroke="#c3cede"/>
+  <text x="435" y="82" font-family="sans-serif" font-size="11" fill="#5b6b81" text-anchor="middle">○ 開発・構築</text>
+  <text x="40" y="112" font-family="sans-serif" font-size="10.5" fill="#8494a8">① ご依頼の種別（6 種から 1 つ）</text>
+
+  <rect x="40" y="122" width="470" height="24" rx="5" fill="#fbfcfe" stroke="#dde4ed"/>
+  <text x="50" y="139" font-family="sans-serif" font-size="10.5" fill="#8494a8">② 件名（必須）</text>
+  <rect x="40" y="152" width="470" height="40" rx="5" fill="#fbfcfe" stroke="#dde4ed"/>
+  <text x="50" y="169" font-family="sans-serif" font-size="10.5" fill="#8494a8">③ ご相談内容（必須・10 文字以上）</text>
+  <rect x="40" y="198" width="230" height="20" rx="5" fill="#fbfcfe" stroke="#dde4ed"/>
+  <text x="50" y="212" font-family="sans-serif" font-size="10" fill="#8494a8">④ お名前（必須）</text>
+  <rect x="280" y="198" width="230" height="20" rx="5" fill="#fbfcfe" stroke="#dde4ed"/>
+  <text x="290" y="212" font-family="sans-serif" font-size="10" fill="#8494a8">⑤ メールアドレス（必須）</text>
+
+  <rect x="570" y="20" width="290" height="210" rx="10" fill="#f0f4f9" stroke="#c3cede"/>
+  <text x="590" y="46" font-family="sans-serif" font-size="12.5" font-weight="700" fill="#0a1220">任意の項目</text>
+  <text x="590" y="72" font-family="sans-serif" font-size="11" fill="#5b6b81">・会社名 / 電話番号</text>
+  <text x="590" y="94" font-family="sans-serif" font-size="11" fill="#5b6b81">・ご予算の目安</text>
+  <text x="590" y="116" font-family="sans-serif" font-size="11" fill="#5b6b81">・ご希望の期日</text>
+  <text x="590" y="138" font-family="sans-serif" font-size="11" fill="#5b6b81">・添付ファイル（1 件・20MB まで）</text>
+  <line x1="590" y1="154" x2="840" y2="154" stroke="#dde4ed"/>
+  <text x="590" y="178" font-family="sans-serif" font-size="12.5" font-weight="700" fill="#c62828">⑥ 個人情報の取り扱いに同意</text>
+  <text x="590" y="198" font-family="sans-serif" font-size="11" fill="#5b6b81">チェックがないと送信できません</text>
+  <rect x="590" y="206" width="250" height="16" rx="4" fill="#e6f5ec" stroke="#9fd8b4"/>
+  <text x="715" y="218" font-family="sans-serif" font-size="10" fill="#0f9d58" text-anchor="middle">この内容で依頼チケットを発行する</text>
+</svg>
+<figcaption>図 3-1　依頼フォームの入力項目。必須は 4 つと同意チェックのみ</figcaption>
+</figure>
+
+<ol class="steps">
+  <li>
+    <b>ヘッダーの <span class="ui">依頼する</span> を押す</b>
+    <p>トップページの提供メニューにある <span class="ui">この内容で相談する</span> から入ると、種別が選ばれた状態で開きます。</p>
+  </li>
+  <li><b>種別を選ぶ</b><p>相談・壁打ち / 見積依頼 / 開発・構築 / 調査・レポート作成 / 研修・勉強会 / その他 から 1 つ。</p></li>
+  <li>
+    <b>件名と相談内容を書く</b>
+    <p>相談内容は 10 文字以上。箇条書きで構いません。<b>Markdown が使えます</b>（見出し・箇条書き・コードなど）。</p>
+  </li>
+  <li><b>お名前とメールアドレスを入れる</b><p>会社名・電話番号・予算・期日は任意です。</p></li>
+  <li>
+    <b>必要なら添付ファイルを選ぶ</b>
+    <p>1 件・20MB まで。pdf / 画像 / Office / zip / txt / csv / json / log などが対象です。</p>
+  </li>
+  <li><b><span class="ui">個人情報の取り扱い</span> にチェックを入れる</b></li>
+  <li>
+    <b><span class="ui">この内容で依頼チケットを発行する</span> を押す</b>
+    <p>受付完了の画面に切り替わります。</p>
+  </li>
+  <li>
+    <b>受付番号と照会キーを控える</b>
+    <p>それぞれ <span class="ui">コピー</span> ボタンがあります。</p>
+  </li>
+</ol>
+
+<div class="warn">
+  <b>照会キーはこの画面にしか出ません</b>
+  サイト側はハッシュ化して保存しているため、<b>管理者を含めて誰も元の値を確認できません</b>。
+  控え忘れた場合は再発行（→ <a href="#s4-6">4.6</a>）になります。
+  受付番号は <code>REQ-202609-0001</code>、照会キーは <code>ABCD-EFGH-JKMN-PQRS</code> のような形式です。
+</div>
+
+<h3 id="s3-3">3.3 進捗を照会する・追記する</h3>
+<ol class="steps">
+  <li><b>ヘッダーの <span class="ui">依頼状況の照会</span> を押す</b><p class="path">http://localhost:5285/track</p></li>
+  <li>
+    <b>受付番号と照会キーを入力して <span class="ui">照会する</span></b>
+    <p><b>大文字小文字とハイフンの違いは自動で吸収されます。</b><code>req2026090001</code> のように続けて入力しても照会できます。</p>
+  </li>
+  <li>
+    <b>進捗を確認する</b>
+    <p>画面に出るもの：進捗バー（受付 → 内容確認中 → 対応中 → 完了 → クローズ）、依頼内容、担当者とのやり取り、履歴、受付情報、現在の公開範囲。</p>
+  </li>
+  <li>
+    <b>追記する</b>
+    <p>やり取り欄の下にある <span class="ui">追記する</span> に入力して <span class="ui">送信する</span>。担当者に届き、履歴にも残ります。</p>
+  </li>
+</ol>
+<div class="note">
+  <b>入力が合わないとき</b>
+  「受付番号または照会キーが一致しませんでした」とだけ表示されます。
+  どちらが誤りかを伝えないのは、受付番号の総当たりを防ぐためです。
+</div>
+
+<h3 id="s3-4">3.4 メンバー登録する</h3>
+<p>
+<span class="badge b-mem">登録者限定</span> の記事と実績を読むための登録です。無料で、メールアドレス・表示名・パスワードだけで完了します（メール確認はありません）。
+</p>
+<ol class="steps">
+  <li><b>ヘッダーの <span class="ui">ログイン</span> → <span class="ui">メンバー登録する（無料）</span></b></li>
+  <li><b>メールアドレス・表示名・パスワード（8 文字以上）を入力</b></li>
+  <li><b><span class="ui">登録する</span> を押す</b><p>登録と同時にログイン状態になり、ナレッジ一覧へ移動します。</p></li>
+</ol>
+
+<!-- ============================================================ -->
+<h2 id="s4">4. 管理者の操作 — 依頼対応</h2>
+
+<h3 id="s4-1">4.1 ログインする</h3>
+<ol class="steps">
+  <li><b>ヘッダーの <span class="ui">ログイン</span> を押す</b></li>
+  <li><b><code>admin@localhost</code> / <code>Admin#2026</code> を入力して <span class="ui">ログイン</span></b></li>
+  <li><b>ヘッダーに <span class="ui">管理</span> が出るので押す</b><p class="path">http://localhost:5285/Admin/Dashboard</p></li>
+</ol>
+<div class="note">
+  <b>ログイン状態は 8 時間保持されます</b>
+  操作を続けている間は延長されます。<span class="ui">ログイン状態を保持する</span> にチェックを入れると、ブラウザーを閉じても維持されます。
+</div>
+
+<h3 id="s4-2">4.2 ダッシュボードの見方</h3>
+<div class="tw">
+<table>
+  <thead><tr><th style="width:13em">ブロック</th><th>内容</th><th style="width:14em">使い方</th></tr></thead>
+  <tbody>
+    <tr><td>上段のタイル 4 つ</td><td>未対応の依頼 / 今月の受付 / 記事 / 登録者</td><td>まず未対応の数を見る</td></tr>
+    <tr><td>依頼の状態</td><td>状態ごとの件数と割合</td><td>バッジを押すとその状態で絞った一覧へ</td></tr>
+    <tr><td>記事の公開範囲</td><td>公開範囲ごとの記事数</td><td><b>意図せず「公開」になっていないかの点検に使う</b></td></tr>
+    <tr><td>最近の依頼 / 最近更新した記事</td><td>直近 6 件</td><td>タイトルから直接開ける</td></tr>
+    <tr><td>最近の操作履歴</td><td>公開範囲の変更などの記録</td><td>直近 8 件。全件は <span class="ui">操作履歴</span> へ</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3 id="s4-3">4.3 依頼に対応する一連の流れ</h3>
+
+<ol class="steps">
+  <li>
+    <b>未対応の依頼を開く</b>
+    <p class="path">管理コンソール &gt; <b>依頼チケット</b></p>
+    <p><span class="ui">未対応のみ</span> にチェックを入れると、受付・内容確認中・対応中・返信待ちだけが並びます。件名を押して詳細へ。</p>
+  </li>
+  <li>
+    <b>内容を確認する</b>
+    <p>左側に依頼内容と添付、右側に依頼者情報（氏名・メール・電話・会社名・予算・希望期日・送信元 IP）が出ます。
+    この情報は<b>管理コンソールにしか表示されません</b>。</p>
+  </li>
+  <li>
+    <b>担当と優先度を設定する</b>
+    <p>右側 <span class="ui">担当と優先度</span> で担当者と優先度（低 / 中 / 高 / 緊急）を選び <span class="ui">更新する</span>。</p>
+  </li>
+  <li>
+    <b>状態を「内容確認中」に進める</b>
+    <p>右側 <span class="ui">状態を変更</span> で変更先を選び、必要なら <span class="ui">補足</span> を入れて <span class="ui">変更する</span>。</p>
+    <p>補足は履歴に残り、<b>依頼者の照会画面にも表示されます</b>。</p>
+  </li>
+  <li>
+    <b>依頼者に返信する</b>
+    <p>中央 <span class="ui">やり取り</span> の <span class="ui">投稿する</span> に入力（Markdown 可）。
+    <b>社内メモのチェックは外したまま</b> <span class="ui">投稿する</span> を押します。</p>
+  </li>
+  <li>
+    <b>対応中 → 完了 → クローズ と進める</b>
+    <p>選べる変更先は現在の状態によって変わります（下表）。</p>
+  </li>
+</ol>
+
+<div class="tw">
+<table>
+  <thead><tr><th style="width:11em">現在の状態</th><th>選べる変更先</th></tr></thead>
+  <tbody>
+    <tr><td>受付</td><td>内容確認中 / 対応中 / お断り</td></tr>
+    <tr><td>内容確認中</td><td>対応中 / 返信待ち / お断り</td></tr>
+    <tr><td>対応中</td><td>返信待ち / 完了 / お断り</td></tr>
+    <tr><td>返信待ち</td><td>対応中 / 完了 / お断り</td></tr>
+    <tr><td>完了</td><td>クローズ / 対応中</td></tr>
+    <tr><td>クローズ</td><td>対応中</td></tr>
+    <tr><td>お断り</td><td>内容確認中</td></tr>
+  </tbody>
+</table>
+</div>
+<p>
+たとえば「受付」からいきなり「完了」にはできません。これは操作ミスで履歴が飛ぶのを防ぐためです。
+飛ばしたい場合は、間の状態を経由してください。
+</p>
+
+<h3 id="s4-4">4.4 返信と社内メモ</h3>
+<div class="cols">
+  <div class="card">
+    <h4>返信（依頼者に見える）</h4>
+    <p>社内メモのチェックを<b>外した</b>まま投稿します。青い縦線が付き、依頼者の照会画面にも表示されます。</p>
+  </div>
+  <div class="card">
+    <h4>社内メモ（依頼者に見えない）</h4>
+    <p><span class="ui">社内メモとして保存する</span> にチェックを入れて投稿します。黄色い背景と <span class="badge b-neutral">社内メモ</span> バッジが付きます。</p>
+    <p>工数の目安、確認事項、判断の記録などに使います。</p>
+  </div>
+</div>
+<div class="warn">
+  <b>投稿前にチェックの状態を確認してください</b>
+  社内メモとして書いたつもりのものが、チェックを入れ忘れて依頼者に見えてしまう——という取り違えが起こりやすい箇所です。
+  投稿後は色（青＝返信 / 黄＝社内メモ）で見分けられます。
+</div>
+
+<h3 id="s4-5">4.5 実績として公開する</h3>
+<p>
+依頼は<b>すべて非公開で発行されます</b>。実績として掲載する場合は、依頼者の了承を得たうえで公開範囲を変更します。
+</p>
+
+<ol class="steps">
+  <li><b>依頼者に掲載の可否を確認する</b><p>やり取りの返信で確認し、記録を残しておきます。</p></li>
+  <li>
+    <b>チケット詳細の右側 <span class="ui">公開範囲</span> を開く</b>
+  </li>
+  <li>
+    <b><span class="ui">公開用の要約</span> を書く</b>
+    <p><b>個人情報を含まない文章に書き換えてください。</b>依頼本文がそのまま公開されることはなく、ここに書いた文章だけが公開側に出ます。</p>
+    <p>例：「グループウェア 2 製品の比較資料を作成しました。費用・運用負荷・移行難易度の 3 観点で整理し、社内稟議にそのまま使える形式で納品しています。」</p>
+  </li>
+  <li>
+    <b>公開範囲を選んで <span class="ui">公開範囲を更新</span></b>
+    <ul>
+      <li><span class="badge b-pub">公開</span> — 誰でも見られる。実績一覧とトップページに出ます</li>
+      <li><span class="badge b-mem">登録者限定</span> — ログインしたメンバーだけ</li>
+      <li><span class="badge b-pri">非公開</span> — 元に戻す</li>
+    </ul>
+  </li>
+</ol>
+
+<div class="ok">
+  <b>要約が空だと公開に上げられません</b>
+  「非公開以外にする場合は、個人情報を含まない公開用の要約が必要です。」というメッセージが出て、変更は行われません。
+  公開範囲の変更は<b>操作履歴に記録されます</b>（誰が・いつ・どこからどこへ）。
+</div>
+
+<p>公開側に出る項目は次の 5 つだけです。</p>
+<div class="tw">
+<table>
+  <thead><tr><th style="width:12em">公開側に出る</th><th>公開側に出ない</th></tr></thead>
+  <tbody>
+    <tr>
+      <td>受付番号<br />種別<br />状態<br />受付日<br />公開用の要約</td>
+      <td>依頼者名 / メールアドレス / 電話番号 / 会社名<br />依頼本文<br />予算・希望期日<br />送信元 IP<br />添付ファイル<br />やり取りと社内メモ</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<h3 id="s4-6">4.6 照会キーを再発行する</h3>
+<p>依頼者が照会キーを紛失したときの手順です。</p>
+<ol class="steps">
+  <li><b>本人確認をする</b><p>受付番号と、依頼時のお名前・メールアドレスの一致を確認します。</p></li>
+  <li><b>チケット詳細の右下 <span class="ui">照会キーを再発行する</span> を押す</b><p>確認ダイアログが出ます。</p></li>
+  <li>
+    <b>表示された新しいキーを控えて、依頼者に伝える</b>
+    <p><b>この画面を離れると二度と表示できません。</b><span class="ui">コピー</span> ボタンで控えてください。</p>
+  </li>
+</ol>
+<div class="warn">
+  <b>以前のキーは使えなくなります</b>
+  再発行すると古いキーは即座に無効になります。依頼者に確実に伝えられる状態で実行してください。
+  再発行の事実は履歴と操作履歴に残ります（依頼者の照会画面には出ません）。
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s5">5. 管理者の操作 — 記事</h2>
+
+<h3 id="s5-1">5.1 記事を書いて公開する</h3>
+
+<figure>
+<svg viewBox="0 0 880 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="記事編集画面の構成">
+  <rect x="20" y="20" width="530" height="210" rx="10" fill="#ffffff" stroke="#c3cede"/>
+  <text x="40" y="46" font-family="sans-serif" font-size="12.5" font-weight="700" fill="#0a1220">本文</text>
+  <rect x="40" y="58" width="470" height="22" rx="5" fill="#fbfcfe" stroke="#dde4ed"/>
+  <text x="50" y="73" font-family="sans-serif" font-size="10.5" fill="#8494a8">タイトル（必須）</text>
+  <rect x="40" y="86" width="470" height="22" rx="5" fill="#fbfcfe" stroke="#dde4ed"/>
+  <text x="50" y="101" font-family="sans-serif" font-size="10.5" fill="#8494a8">スラッグ（空欄ならタイトルから自動生成）</text>
+  <rect x="40" y="114" width="470" height="28" rx="5" fill="#fbfcfe" stroke="#dde4ed"/>
+  <text x="50" y="132" font-family="sans-serif" font-size="10.5" fill="#8494a8">要約（一覧カードに出る短い説明）</text>
+  <rect x="40" y="148" width="470" height="66" rx="5" fill="#fbfcfe" stroke="#dde4ed"/>
+  <text x="50" y="166" font-family="sans-serif" font-size="10.5" fill="#8494a8">本文（Markdown）</text>
+  <text x="50" y="184" font-family="monospace" font-size="9.5" fill="#8494a8">## 見出しは自動で目次になります</text>
+  <text x="50" y="200" font-family="monospace" font-size="9.5" fill="#8494a8">表・チェックリスト・コードブロックが使えます</text>
+
+  <rect x="570" y="20" width="290" height="112" rx="10" fill="#e8effd" stroke="#a9c7fa"/>
+  <text x="590" y="44" font-family="sans-serif" font-size="12.5" font-weight="700" fill="#0a1220">公開設定</text>
+  <rect x="590" y="54" width="250" height="22" rx="5" fill="#ffffff" stroke="#a9c7fa"/>
+  <text x="600" y="69" font-family="sans-serif" font-size="10.5" fill="#0a1220">公開範囲：公開 / リンク限定 / 登録者限定 / 非公開</text>
+  <rect x="590" y="82" width="250" height="22" rx="5" fill="#ffffff" stroke="#a9c7fa"/>
+  <text x="600" y="97" font-family="sans-serif" font-size="10.5" fill="#0a1220">公開状態：下書き / 公開中 / アーカイブ</text>
+  <rect x="590" y="110" width="250" height="16" rx="4" fill="#2563eb"/>
+  <text x="715" y="122" font-family="sans-serif" font-size="10" fill="#ffffff" text-anchor="middle">保存する</text>
+
+  <rect x="570" y="142" width="290" height="88" rx="10" fill="#f0f4f9" stroke="#c3cede"/>
+  <text x="590" y="166" font-family="sans-serif" font-size="12.5" font-weight="700" fill="#0a1220">分類</text>
+  <text x="590" y="188" font-family="sans-serif" font-size="10.5" fill="#5b6b81">カテゴリ（1 つ）</text>
+  <text x="590" y="208" font-family="sans-serif" font-size="10.5" fill="#5b6b81">タグ（複数チェック）</text>
+</svg>
+<figcaption>図 5-1　記事編集画面。公開範囲と公開状態は別々の設定</figcaption>
+</figure>
+
+<ol class="steps">
+  <li>
+    <b><span class="path">管理コンソール &gt; <b>ナレッジ記事</b></span> で <span class="ui">記事を新規作成</span></b>
+  </li>
+  <li>
+    <b>タイトルと本文を書く</b>
+    <p>本文は Markdown です。<code>##</code> と <code>###</code> の見出しは<b>自動で目次になります</b>。表・チェックリスト・コードブロックが使えます。</p>
+  </li>
+  <li>
+    <b>スラッグを確認する</b>
+    <p>URL に使う識別子です。空欄ならタイトルから自動生成されます。半角英小文字・数字・ハイフンのみ。</p>
+    <p><b>日本語だけのタイトルの場合</b>は <code>p-a3k9dm2x</code> のような自動生成の値になるため、意味のある英字を手で入れておくと後から探しやすくなります。</p>
+  </li>
+  <li>
+    <b>要約を書く</b>
+    <p>一覧カードと検索結果に出ます。空欄なら本文の冒頭 110 文字が使われます。</p>
+  </li>
+  <li><b>カテゴリとタグを選ぶ</b><p>カテゴリは 1 つ、タグは複数。</p></li>
+  <li>
+    <b>公開範囲と公開状態を決める</b>
+    <p>→ 詳しくは <a href="#s5-2">5.2</a>。<b>「公開中」にしない限り、公開範囲が「公開」でも表示されません。</b></p>
+  </li>
+  <li><b><span class="ui">保存する</span> を押す</b></li>
+  <li>
+    <b>表示を確認する</b>
+    <p>記事一覧の行の右端にある <span class="ui">表示</span> を押すと、公開側の画面が新しいタブで開きます。</p>
+  </li>
+</ol>
+
+<div class="warn">
+  <b>公開後にスラッグを変更しないでください</b>
+  URL が変わるため、それまでに共有したリンクが切れます。どうしても変える必要があるときは、
+  リンクを送った相手に連絡できる範囲かを先に確認してください。
+</div>
+
+<h3 id="s5-2">5.2 公開範囲の選び方</h3>
+
+<figure>
+<svg viewBox="0 0 880 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="公開範囲の選び方フローチャート">
+  <defs><marker id="fa" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#5b6b81"/></marker></defs>
+  <style>
+    .qb{fill:#f0f4f9;stroke:#c3cede;stroke-width:1.4}
+    .qt{font-family:sans-serif;font-size:11.5px;fill:#0a1220;text-anchor:middle}
+    .ansl{font-family:sans-serif;font-size:10.5px;fill:#5b6b81}
+    .rb{stroke-width:1.5}
+    .rt{font-family:sans-serif;font-size:12px;font-weight:700;text-anchor:middle}
+  </style>
+
+  <rect class="qb" x="20" y="20" width="200" height="50" rx="8"/>
+  <text class="qt" x="120" y="42">まだ書きかけ？</text>
+  <text class="qt" x="120" y="58">公開判断が済んでいない？</text>
+
+  <rect x="290" y="20" width="150" height="50" rx="8" fill="#fdeaea" stroke="#efb3b3" class="rb"/>
+  <text class="rt" x="365" y="42" fill="#c62828">非公開</text>
+  <text class="qt" x="365" y="60">管理者だけが見る</text>
+
+  <rect class="qb" x="20" y="100" width="200" height="50" rx="8"/>
+  <text class="qt" x="120" y="122">特定の相手にだけ</text>
+  <text class="qt" x="120" y="138">URL を送って見せたい？</text>
+
+  <rect x="290" y="100" width="150" height="50" rx="8" fill="#fdf1e0" stroke="#eec48a" class="rb"/>
+  <text class="rt" x="365" y="122" fill="#b45309">リンク限定</text>
+  <text class="qt" x="365" y="140">一覧・検索に出ない</text>
+
+  <rect class="qb" x="20" y="180" width="200" height="50" rx="8"/>
+  <text class="qt" x="120" y="202">連絡先を残した人にだけ</text>
+  <text class="qt" x="120" y="218">出したい内容？</text>
+
+  <rect x="290" y="180" width="150" height="50" rx="8" fill="#e8effd" stroke="#a9c7fa" class="rb"/>
+  <text class="rt" x="365" y="202" fill="#2563eb">登録者限定</text>
+  <text class="qt" x="365" y="220">ログインすれば読める</text>
+
+  <rect x="20" y="260" width="200" height="34" rx="8" fill="#e6f5ec" stroke="#9fd8b4" class="rb"/>
+  <text class="rt" x="120" y="282" fill="#0f9d58">公開</text>
+
+  <path d="M220,45 L288,45" stroke="#5b6b81" stroke-width="1.4" fill="none" marker-end="url(#fa)"/>
+  <text class="ansl" x="235" y="38">はい</text>
+  <path d="M120,70 L120,98" stroke="#5b6b81" stroke-width="1.4" fill="none" marker-end="url(#fa)"/>
+  <text class="ansl" x="126" y="90">いいえ</text>
+  <path d="M220,125 L288,125" stroke="#5b6b81" stroke-width="1.4" fill="none" marker-end="url(#fa)"/>
+  <text class="ansl" x="235" y="118">はい</text>
+  <path d="M120,150 L120,178" stroke="#5b6b81" stroke-width="1.4" fill="none" marker-end="url(#fa)"/>
+  <text class="ansl" x="126" y="170">いいえ</text>
+  <path d="M220,205 L288,205" stroke="#5b6b81" stroke-width="1.4" fill="none" marker-end="url(#fa)"/>
+  <text class="ansl" x="235" y="198">はい</text>
+  <path d="M120,230 L120,258" stroke="#5b6b81" stroke-width="1.4" fill="none" marker-end="url(#fa)"/>
+  <text class="ansl" x="126" y="250">いいえ</text>
+
+  <rect x="500" y="20" width="360" height="274" rx="10" fill="#fbfcfe" stroke="#dde4ed"/>
+  <text x="520" y="46" font-family="sans-serif" font-size="12.5" font-weight="700" fill="#0a1220">迷ったときの原則</text>
+  <text x="520" y="76" font-family="sans-serif" font-size="11.5" fill="#5b6b81">・判断がつかないうちは 非公開 のまま</text>
+  <text x="520" y="100" font-family="sans-serif" font-size="11.5" fill="#5b6b81">・取引先が特定できる記述があれば 公開 にしない</text>
+  <text x="520" y="124" font-family="sans-serif" font-size="11.5" fill="#5b6b81">・「あとで直せばいい」で公開しない</text>
+  <text x="536" y="146" font-family="sans-serif" font-size="11" fill="#8494a8">（検索エンジンに拾われると取り消せない）</text>
+  <text x="520" y="176" font-family="sans-serif" font-size="11.5" fill="#5b6b81">・リンク限定は「URL を知る人なら誰でも」</text>
+  <text x="536" y="198" font-family="sans-serif" font-size="11" fill="#8494a8">転送されれば第三者も読めます</text>
+  <text x="520" y="228" font-family="sans-serif" font-size="11.5" fill="#5b6b81">・公開状態を「下書き」にしておけば</text>
+  <text x="536" y="250" font-family="sans-serif" font-size="11" fill="#8494a8">公開範囲が何であっても表示されません</text>
+  <text x="520" y="278" font-family="sans-serif" font-size="11.5" fill="#5b6b81">・点検はダッシュボードの「記事の公開範囲」で</text>
+</svg>
+<figcaption>図 5-2　公開範囲を選ぶときの判断順序</figcaption>
+</figure>
+
+<div class="tw">
+<table>
+  <thead><tr><th style="width:9em">公開範囲</th><th style="width:13em">見える人</th><th style="width:7em">一覧・検索</th><th>使いどころ</th></tr></thead>
+  <tbody>
+    <tr><td><span class="badge b-pub">公開</span></td><td>誰でも</td><td>載る</td><td>社外に出して問題のない調査結果や技術メモ</td></tr>
+    <tr><td><span class="badge b-unl">リンク限定</span></td><td>共有 URL を知る人</td><td><b>載らない</b></td><td>特定の相手に送る手順書、見積の補足</td></tr>
+    <tr><td><span class="badge b-mem">登録者限定</span></td><td>ログイン済みメンバー</td><td>一覧のみ</td><td>もう一歩踏み込んだ内容</td></tr>
+    <tr><td><span class="badge b-pri">非公開</span></td><td>管理者のみ</td><td>載らない</td><td>下書き、判断が済んでいないもの</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3 id="s5-3">5.3 リンク限定で特定の相手に送る</h3>
+<ol class="steps">
+  <li><b>記事の公開範囲を <span class="badge b-unl">リンク限定</span> に、公開状態を <span class="ui">公開中</span> にして保存する</b></li>
+  <li>
+    <b>右側の <span class="ui">共有URL（リンク限定用）</span> の <span class="ui">コピー</span> を押す</b>
+    <p class="path">http://localhost:5285/s/K7M4PQR9…（32 文字のトークン付き）</p>
+  </li>
+  <li><b>この URL を相手に送る</b><p>相手はログイン不要で読めます。一覧や検索には出ません。</p></li>
+</ol>
+<div class="warn">
+  <b>URL を知っている人は誰でも読めます</b>
+  転送されれば第三者も読めます。「送った相手だけが読む」ことを保証する仕組みではありません。
+  <b>本当に見せたくない相手が出てきたら、<span class="ui">共有URLを再発行</span> を押してください。</b>
+  以前の URL は開けなくなります（新しい URL を必要な相手に送り直す必要があります）。
+</div>
+
+<h3 id="s5-4">5.4 カテゴリとタグ</h3>
+<p class="path">管理コンソール &gt; <b>カテゴリ / タグ</b></p>
+<ul>
+  <li>左がカテゴリ（1 記事に 1 つ）、右がタグ（複数可）です</li>
+  <li>名前を押すと下の入力欄に読み込まれ、編集モードになります。<span class="ui">新規追加に切り替え</span> で戻せます</li>
+  <li>カテゴリには色を設定できます（<code>#RRGGBB</code>）。一覧の色分けに使われます</li>
+  <li>スラッグを空欄にすると名前から自動生成されます</li>
+  <li>「記事数」の列で、使われていない分類を見つけられます</li>
+</ul>
+<div class="note">
+  <b>カテゴリを削除しても記事は消えません</b>
+  所属していた記事は「未分類」になります。タグの削除も同様に、記事本体には影響しません。
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s6">6. 管理者の操作 — サイト</h2>
+
+<h3 id="s6-1">6.1 提供メニュー</h3>
+<p class="path">管理コンソール &gt; <b>提供メニュー</b></p>
+<p>トップページと依頼フォームの右側に並ぶ「ご依頼いただけること」を管理します。</p>
+<div class="tw">
+<table>
+  <thead><tr><th style="width:11em">項目</th><th>説明</th></tr></thead>
+  <tbody>
+    <tr><td>アイコン</td><td>カード左上に出る絵文字または記号（1〜2 文字）</td></tr>
+    <tr><td>タイトル / 説明</td><td>カードの見出しと本文</td></tr>
+    <tr><td>目安価格 / 目安期間</td><td>「10 万円〜」「2〜3 週間」のような表示用の文字列。空欄なら表示されません</td></tr>
+    <tr><td>既定の依頼種別</td><td><span class="ui">この内容で相談する</span> から依頼フォームへ進んだときに、あらかじめ選ばれる種別</td></tr>
+    <tr><td>並び順</td><td>数字が小さいほど左上に出ます</td></tr>
+    <tr><td>公開サイトに表示する</td><td>チェックを外すと、消さずに一時的に隠せます</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3 id="s6-2">6.2 実績とスキル</h3>
+<p class="path">管理コンソール &gt; <b>実績</b> / <b>スキル</b></p>
+<ul>
+  <li><b>実績</b>は 1 件ずつ公開範囲を設定します。取引先が特定できる情報を含むものは <span class="badge b-mem">登録者限定</span> か <span class="badge b-pri">非公開</span> にしてください</li>
+  <li>顧客表記は「製造業A社」のように<b>匿名化した文字列を手で入力</b>します</li>
+  <li>使用技術はカンマ区切りで入力すると、公開側でタグのように並びます</li>
+  <li><b>スキル</b>は分類（クラウド / 開発 / 業務知識 など）ごとにまとめて表示されます。習熟度は 1〜5</li>
+</ul>
+
+<h3 id="s6-3">6.3 サイト設定</h3>
+<p class="path">管理コンソール &gt; <b>サイト設定</b></p>
+<p>公開サイトの表示文言をまとめて編集できます。編集して <span class="ui">保存する</span> を押すと、次の画面表示から反映されます。</p>
+<div class="tw">
+<table>
+  <thead><tr><th style="width:14em">項目</th><th>表示場所</th></tr></thead>
+  <tbody>
+    <tr><td>サイト名 / 短い説明</td><td>ヘッダー、フッター、ページタイトル</td></tr>
+    <tr><td>トップの見出し / リード文</td><td>トップページ最上部</td></tr>
+    <tr><td>運営者名 / 肩書き / 本文</td><td>プロフィールページ</td></tr>
+    <tr><td>問い合わせ先メール</td><td>フッター、プロフィール</td></tr>
+    <tr><td>返信目安の文言</td><td>トップ、依頼フォーム、受付完了画面</td></tr>
+    <tr><td>フッターの注記</td><td>フッター</td></tr>
+  </tbody>
+</table>
+</div>
+<p>画面下部には、動作中のランタイム・ホスト名・タイムゾーン・現在時刻が表示されます（日時の表示ずれを確認するときに使います）。</p>
+
+<h3 id="s6-4">6.4 メンバー管理</h3>
+<p class="path">管理コンソール &gt; <b>メンバー</b></p>
+<ul>
+  <li><b>権限の変更</b>：<span class="ui">Admin</span> <span class="ui">Member</span> のバッジを押すと、付与と剥奪が切り替わります</li>
+  <li><b>無効化</b>：右端の <span class="ui">無効化</span> でログインできなくします。アカウント自体は残ります</li>
+  <li>登録日、最終ログイン、その人が出した依頼件数が確認できます</li>
+</ul>
+<div class="note">
+  <b>自分自身は無効化できません／自分から管理者権限を外せません</b>
+  管理者が 1 人もいなくなる状態を防ぐための制限です。
+  なお、<b>利用者を削除する機能はありません</b>。無効化で運用してください。
+</div>
+
+<h3 id="s6-5">6.5 操作履歴</h3>
+<p class="path">管理コンソール &gt; <b>操作履歴</b></p>
+<p>後から説明が必要になる操作の記録です。上部のプルダウンで操作種別を絞り込めます。</p>
+<div class="tw">
+<table>
+  <thead><tr><th class="mono" style="width:13em">操作</th><th>記録される内容</th></tr></thead>
+  <tbody>
+    <tr><td class="mono">ticket.visibility</td><td>依頼の公開範囲の変更（変更前 → 変更後）</td></tr>
+    <tr><td class="mono">ticket.status</td><td>依頼の状態変更</td></tr>
+    <tr><td class="mono">ticket.reissue</td><td>照会キーの再発行</td></tr>
+    <tr><td class="mono">article.visibility</td><td>記事の公開範囲の変更</td></tr>
+    <tr><td class="mono">article.create / delete / retoken</td><td>記事の作成・削除・共有 URL 再発行</td></tr>
+    <tr><td class="mono">work.visibility</td><td>実績の公開範囲の変更</td></tr>
+    <tr><td class="mono">member.role / member.active</td><td>権限の付与・剥奪、有効化・無効化</td></tr>
+    <tr><td class="mono">settings.update</td><td>サイト設定の更新</td></tr>
+  </tbody>
+</table>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s7">7. 運用</h2>
+
+<h3 id="s7-1">7.1 バックアップ</h3>
+<p>バックアップの対象は <b>データベース</b> と <b>添付ファイル</b> の 2 つです。</p>
+<pre><code><span class="c"># データベースのバックアップ（PowerShell で実行）</span>
+sqlcmd -S "(localdb)\ItHub" -Q "BACKUP DATABASE ItHubDb TO DISK='C:\Backup\ItHubDb.bak' WITH INIT"
+
+<span class="c"># 添付ファイルのコピー</span>
+Copy-Item -Recurse -Force `
+  "C:\Users\HideoA\Desktop\Calude\it-knowledge-hub\src\ItHub.Web\App_Data\attachments" `
+  "C:\Backup\attachments"</code></pre>
+<div class="warn">
+  <b>復元手順は一度実際に試しておいてください</b>
+  バックアップが取れていても、戻し方を確認していないと、必要なときに使えません。
+</div>
+
+<h3 id="s7-2">7.2 データを作り直す</h3>
+<p>
+サンプルデータで散らかった状態を初期化したいときに使います。
+</p>
+<ol class="steps">
+  <li><b>アプリを停止する</b><p>コンソールで <code>Ctrl</code> + <code>C</code>。</p></li>
+  <li><b><code>reset-db.cmd</code> をダブルクリック</b><p>確認プロンプトで <code>Y</code> を押します。</p></li>
+  <li><b><code>start.cmd</code> で起動し直す</b><p>スキーマ作成と初期データ投入が自動で行われます。</p></li>
+</ol>
+<div class="warn">
+  <b>登録済みの依頼チケットと記事はすべて消えます</b>
+  取り消せません。必要なデータがある場合は先にバックアップを取ってください。
+</div>
+
+<h3 id="s7-3">7.3 動作確認テスト</h3>
+<p>
+改修したあと、公開範囲やチケットの動きが壊れていないかを確認します。
+</p>
+<ol class="steps">
+  <li><b>アプリを停止する</b><p>起動したままだとファイルがロックされ、ビルドに失敗します。</p></li>
+  <li><b><code>test.cmd</code> をダブルクリック</b></li>
+  <li>
+    <b>結果を確認する</b>
+    <p><code>成功! - 失敗: 0、合格: 110</code> のように表示されれば問題ありません。</p>
+  </li>
+</ol>
+<p>テストは本番データに触りません（<code>ItHubDb_Test</code> という別のデータベースを使います）。</p>
+
+<h3 id="s7-4">7.4 公開前にやること</h3>
+<div class="tw">
+<table>
+  <thead><tr><th style="width:8em">分類</th><th>確認事項</th></tr></thead>
+  <tbody>
+    <tr><td>アカウント</td><td>□ 管理者の初期パスワードを変更した<br />□ 動作確認用のメンバーアカウントを削除または無効化した</td></tr>
+    <tr><td>内容</td><td>□ サンプルの記事 10 件を削除または差し替えた<br />□ サンプルの実績 5 件を差し替えた<br />□ サンプルの依頼 5 件（架空の依頼者名を含む）を削除した<br />□ サイト設定の連絡先を実在のものにした<br />□ 個人情報の取り扱いページを実態に合わせた</td></tr>
+    <tr><td>公開範囲</td><td>□ ダッシュボードの「記事の公開範囲」で、意図せず公開になっている記事がないか点検した<br />□ 実績とチケットの公開範囲を一覧で確認した</td></tr>
+    <tr><td>環境</td><td>□ <code>ASPNETCORE_ENVIRONMENT=Production</code> にした<br />□ 接続文字列を移行先の SQL Server に変えた<br />□ HTTPS と証明書の自動更新を用意した<br />□ バックアップの取得と復元を試した</td></tr>
+  </tbody>
+</table>
+</div>
+<p>技術的な移行手順は設計書の第 12 章を参照してください。</p>
+
+<!-- ============================================================ -->
+<h2 id="s8">8. 困ったときは</h2>
+
+<details class="qa" open>
+  <summary>起動しない・ブラウザーに何も表示されない</summary>
+  <div class="body">
+    <p>上から順に確認してください。</p>
+    <ol>
+      <li>
+        <b>コンソール画面は開いていますか</b><br />
+        <code>start.cmd</code> はアプリが動いている間、コンソールを開いたままにします。閉じるとサイトも止まります。
+      </li>
+      <li>
+        <b>PowerShell から <code>start.cmd</code> と入力していませんか</b><br />
+        PowerShell は現在のフォルダーを探索しないため、<code>start.cmd</code> だけでは
+        <code>'start.cmd' は認識されません</code> になります。<code>.\start.cmd</code> と入力するか、
+        エクスプローラーからダブルクリックしてください。
+      </li>
+      <li>
+        <b>別のフォルダーから実行していませんか</b><br />
+        <code>C:\Users\HideoA\Desktop\Calude</code>（親フォルダー）ではなく、
+        <code>C:\Users\HideoA\Desktop\Calude\it-knowledge-hub</code> の中にある <code>start.cmd</code> です。
+      </li>
+      <li>
+        <b>コンソールにエラーが出ていませんか</b><br />
+        <code>ビルドに失敗しました</code> と出ている場合はソースの編集内容に問題があります。
+        エラー行のファイル名と行番号を確認してください。
+      </li>
+      <li>
+        <b>URL は <code>http://</code> になっていますか</b><br />
+        ローカル検証では <code>https://localhost:5285</code> では応答しません。<b><code>http</code></b> で開いてください。
+      </li>
+    </ol>
+  </div>
+</details>
+
+<details class="qa">
+  <summary>ポート 5285 が既に使われている</summary>
+  <div class="body">
+    <p>以前に起動したプロセスが残っている可能性があります。次で確認・終了できます。</p>
+    <pre><code>Get-Process -Name ItHub.Web -ErrorAction SilentlyContinue | Stop-Process</code></pre>
+    <p>別のポートで動かす場合は <code>start.cmd</code> の最終行の <code>--urls http://localhost:5285</code> を書き換えてください。</p>
+  </div>
+</details>
+
+<details class="qa">
+  <summary>データベースに接続できない</summary>
+  <div class="body">
+    <p>専用インスタンスの状態を確認します。</p>
+    <pre><code>sqllocaldb info ItHub</code></pre>
+    <p><code>状態: 停止</code> なら次で起動します。インスタンスが存在しない場合は作成します。</p>
+    <pre><code>sqllocaldb start ItHub
+<span class="c"># 存在しない場合</span>
+sqllocaldb create ItHub -s</code></pre>
+  </div>
+</details>
+
+<details class="qa">
+  <summary>テストを実行するとビルドに失敗する</summary>
+  <div class="body">
+    <p>アプリが起動したままだと、実行ファイルがロックされてビルドできません。
+    <b>アプリを停止してから</b> <code>test.cmd</code> を実行してください。</p>
+  </div>
+</details>
+
+<details class="qa">
+  <summary>管理者のパスワードを忘れた</summary>
+  <div class="body">
+    <p>パスワードのリセット機能はありません。次のいずれかで対処します。</p>
+    <ul>
+      <li>別の管理者アカウントがあれば、そちらでログインして対応する</li>
+      <li>データベースを作り直す（<code>reset-db.cmd</code>）。<b>データはすべて消えます</b></li>
+    </ul>
+    <p>作り直す場合、<code>appsettings.json</code> の <code>Seed:AdminPassword</code> を先に書き換えておけば、その値で作成されます。</p>
+  </div>
+</details>
+
+<details class="qa">
+  <summary>依頼者が照会キーを紛失した</summary>
+  <div class="body">
+    <p>元の値を確認する手段はありません（ハッシュのみ保存しているため）。
+    本人確認のうえ、チケット詳細から <span class="ui">照会キーを再発行する</span> を実行してください（→ <a href="#s4-6">4.6</a>）。</p>
+  </div>
+</details>
+
+<details class="qa">
+  <summary>記事を「公開」にしたのにサイトに出ない</summary>
+  <div class="body">
+    <p><b>公開状態が「公開中」になっているか</b>を確認してください。
+    公開範囲（誰に見せるか）と公開状態（出せる状態か）は別の設定で、
+    「下書き」のままだと公開範囲が「公開」でも表示されません。</p>
+  </div>
+</details>
+
+<details class="qa">
+  <summary>共有 URL を送ったが「ページが見つかりません」と言われる</summary>
+  <div class="body">
+    <p>次を確認してください。</p>
+    <ul>
+      <li>記事の公開範囲が <span class="badge b-unl">リンク限定</span> になっているか（公開範囲が違うと、正しい URL でも開けません）</li>
+      <li>公開状態が「公開中」になっているか</li>
+      <li>その後に <span class="ui">共有URLを再発行</span> を実行していないか（実行すると古い URL は無効になります）</li>
+    </ul>
+  </div>
+</details>
+
+<details class="qa">
+  <summary>依頼フォームを送信したら「アクセスが集中しています」と出た</summary>
+  <div class="body">
+    <p>連投制限（既定：10 分間に 5 回）に達しています。動作確認で繰り返し送信したときに起こります。
+    しばらく待つか、<code>src\ItHub.Web\appsettings.json</code> の
+    <code>RateLimits:TicketSubmitPerWindow</code> を一時的に大きくして再起動してください。</p>
+  </div>
+</details>
+
+<!-- ============================================================ -->
+<h2 id="s9">9. 付録：早見表</h2>
+
+<h3>よく使う画面</h3>
+<div class="tw">
+<table>
+  <thead><tr><th style="width:16em">やりたいこと</th><th>場所</th></tr></thead>
+  <tbody>
+    <tr><td>未対応の依頼を見る</td><td class="path">/Admin/Tickets?openOnly=true</td></tr>
+    <tr><td>依頼の状態を変える</td><td class="path">/Admin/Tickets/Details/{id} → 右側「状態を変更」</td></tr>
+    <tr><td>依頼を実績として公開する</td><td class="path">同上 → 右側「公開範囲」（要約の入力が必須）</td></tr>
+    <tr><td>照会キーを再発行する</td><td class="path">同上 → 右下「照会キーを再発行する」</td></tr>
+    <tr><td>記事を書く</td><td class="path">/Admin/Articles/Create</td></tr>
+    <tr><td>共有 URL をコピーする</td><td class="path">/Admin/Articles/Edit/{id} → 右側「共有URL」</td></tr>
+    <tr><td>公開範囲を点検する</td><td class="path">/Admin/Dashboard →「記事の公開範囲」</td></tr>
+    <tr><td>誰が何をしたか調べる</td><td class="path">/Admin/Audit</td></tr>
+    <tr><td>サイトの文言を直す</td><td class="path">/Admin/Settings</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3>スクリプト</h3>
+<div class="tw">
+<table>
+  <thead><tr><th class="mono" style="width:11em">ファイル</th><th>用途</th><th style="width:13em">実行前の状態</th></tr></thead>
+  <tbody>
+    <tr><td class="mono">start.cmd</td><td>DB の確認 → ビルド → 起動</td><td>—</td></tr>
+    <tr><td class="mono">test.cmd</td><td>自動テスト 110 件の実行</td><td><b>アプリを停止しておく</b></td></tr>
+    <tr><td class="mono">reset-db.cmd</td><td>DB の削除（次回起動時に再作成）</td><td><b>アプリを停止しておく</b></td></tr>
+    <tr><td class="mono">stop-db.cmd</td><td>SQL Server インスタンスの停止</td><td>アプリを停止しておく</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3>公開範囲の早見</h3>
+<div class="tw">
+<table>
+  <thead>
+    <tr><th rowspan="2" style="width:9em">公開範囲</th><th colspan="2">一覧に出る</th><th colspan="3">直接開ける</th></tr>
+    <tr><th style="width:6em">未ログイン</th><th style="width:6em">メンバー</th><th style="width:8em">未ログイン</th><th style="width:6em">メンバー</th><th style="width:6em">管理者</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><span class="badge b-pub">公開</span></td><td>○</td><td>○</td><td>○</td><td>○</td><td>○</td></tr>
+    <tr><td><span class="badge b-unl">リンク限定</span></td><td>×</td><td>×</td><td>共有 URL のみ</td><td>共有 URL のみ</td><td>○</td></tr>
+    <tr><td><span class="badge b-mem">登録者限定</span></td><td>×</td><td>○</td><td>×（案内画面）</td><td>○</td><td>○</td></tr>
+    <tr><td><span class="badge b-pri">非公開</span></td><td>×</td><td>×</td><td>×</td><td>×</td><td>○</td></tr>
+  </tbody>
+</table>
+</div>
+<p class="text-sm">※ いずれも公開状態が「公開中」であることが前提です。「下書き」「アーカイブ」は管理者以外に表示されません。</p>
+
+<footer class="docfoot">
+  <span>IT Knowledge Hub 操作手順書 v1.0</span>
+  <span>2026-09-10</span>
+</footer>
+
+</main>
+</div>
+</body>
+</html>

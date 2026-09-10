@@ -1,0 +1,108 @@
+@model List<ServiceOffering>
+@{
+    var editing = (ServiceOffering)ViewBag.Editing;
+}
+
+<div class="admin-head">
+    <div>
+        <h1>提供メニュー</h1>
+        <p>トップページと依頼フォームに並ぶ「ご依頼いただけること」の一覧です。</p>
+    </div>
+    @if (editing.Id != 0)
+    {
+        <a class="btn btn-sm" asp-action="Index">新規追加に切り替え</a>
+    }
+</div>
+
+<div class="grid" style="grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);align-items:start;gap:1.4rem">
+    <div class="table-wrap">
+        <table class="data">
+            <thead>
+                <tr><th>順</th><th>タイトル</th><th>目安</th><th>既定の種別</th><th>状態</th><th></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var o in Model)
+                {
+                    <tr>
+                        <td class="text-faint text-sm">@o.SortOrder</td>
+                        <td>
+                            <a asp-action="Index" asp-route-edit="@o.Id">@o.Icon @o.Title</a>
+                            <div class="text-xs text-faint">@o.Description</div>
+                        </td>
+                        <td class="text-xs nowrap">@o.PriceNote<br />@o.LeadTimeNote</td>
+                        <td class="text-sm nowrap">@DisplayNames.Of(o.DefaultRequestType)</td>
+                        <td class="nowrap">
+                            <span class="badge @(o.IsActive ? "badge-resolved" : "badge-closed")">
+                                @(o.IsActive ? "表示中" : "非表示")
+                            </span>
+                        </td>
+                        <td class="nowrap">
+                            <form method="post" asp-action="Delete" style="display:inline">
+                                <input type="hidden" name="id" value="@o.Id" />
+                                <button type="submit" class="btn btn-sm btn-ghost"
+                                        data-confirm="このメニューを削除します。よろしいですか?">削除</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                @if (Model.Count == 0)
+                {
+                    <tr><td colspan="6" class="text-muted">メニューがありません。</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="panel">
+        <div class="panel-head">@(editing.Id == 0 ? "メニューを追加" : "メニューを編集")</div>
+        <div class="panel-body">
+            <form method="post" asp-action="Save">
+                <input type="hidden" name="Id" value="@editing.Id" />
+                <div class="form-row">
+                    <div class="form-group" style="max-width:90px">
+                        <label class="form-label" for="icon">アイコン</label>
+                        <input id="icon" name="Icon" value="@editing.Icon" maxlength="8" />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="title">タイトル</label>
+                        <input id="title" name="Title" value="@editing.Title" />
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="desc">説明</label>
+                    <textarea id="desc" name="Description" rows="4">@editing.Description</textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="price">目安価格</label>
+                        <input id="price" name="PriceNote" value="@editing.PriceNote" />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="lead">目安期間</label>
+                        <input id="lead" name="LeadTimeNote" value="@editing.LeadTimeNote" />
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="type">既定の依頼種別</label>
+                        <select id="type" name="DefaultRequestType">
+                            @foreach (var t in Enum.GetValues<RequestType>())
+                            {
+                                <option value="@t" selected="@(editing.DefaultRequestType == t)">@DisplayNames.Of(t)</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="sort">並び順</label>
+                        <input id="sort" name="SortOrder" type="number" value="@editing.SortOrder" />
+                    </div>
+                </div>
+                <label class="check">
+                    <input type="checkbox" name="IsActive" value="true" checked="@editing.IsActive" />
+                    <span>公開サイトに表示する</span>
+                </label>
+                <button type="submit" class="btn btn-primary btn-block">保存する</button>
+            </form>
+        </div>
+    </div>
+</div>

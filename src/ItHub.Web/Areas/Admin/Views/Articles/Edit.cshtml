@@ -1,0 +1,169 @@
+@model ArticleEditViewModel
+@{
+    var shareUrl = Model.IsNew || string.IsNullOrEmpty(Model.ShareToken)
+        ? null
+        : Url.Action("Shared", "Knowledge", new { area = "", token = Model.ShareToken }, Context.Request.Scheme);
+}
+
+<div class="admin-head">
+    <div>
+        <h1>@(Model.IsNew ? "記事の新規作成" : "記事の編集")</h1>
+        <p>
+            公開範囲(誰に見せるか)と公開状態(下書き / 公開中)は別々の設定です。
+            @if (!Model.IsNew)
+            {
+                <text>閲覧数 @Model.ViewCount / 公開日 @Fmt.Date(Model.PublishedAt)</text>
+            }
+        </p>
+    </div>
+    <a class="btn btn-sm" asp-action="Index">一覧へ戻る</a>
+</div>
+
+<form method="post" asp-action="Save">
+    <input type="hidden" asp-for="Id" />
+    <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+
+    <div class="grid" style="grid-template-columns:minmax(0,1.8fr) minmax(280px,1fr);align-items:start;gap:1.4rem">
+        <div class="stack">
+            <div class="panel">
+                <div class="panel-head">本文</div>
+                <div class="panel-body">
+                    <div class="form-group">
+                        <label asp-for="Title" class="form-label">タイトル<span class="required">必須</span></label>
+                        <input asp-for="Title" />
+                        <span asp-validation-for="Title" class="field-error"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Slug" class="form-label">スラッグ (URL)</label>
+                        <input asp-for="Slug" class="mono" placeholder="空欄ならタイトルから自動生成します" />
+                        <span class="form-hint">半角英小文字・数字・ハイフンのみ。公開後の変更はリンク切れの原因になります。</span>
+                        <span asp-validation-for="Slug" class="field-error"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Summary" class="form-label">要約</label>
+                        <textarea asp-for="Summary" rows="2"
+                                  placeholder="一覧カードと検索結果に出る短い説明。空欄なら本文の冒頭を使います。"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Body" class="form-label">本文 (Markdown)<span class="required">必須</span></label>
+                        <textarea asp-for="Body" rows="26" class="mono" style="font-size:.86rem"></textarea>
+                        <span class="form-hint">
+                            見出し(## / ###)は自動で目次になります。表・チェックリスト・コードブロックが使えます。
+                        </span>
+                        <span asp-validation-for="Body" class="field-error"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <aside class="stack">
+            <div class="panel">
+                <div class="panel-head">公開設定</div>
+                <div class="panel-body">
+                    <div class="form-group">
+                        <label asp-for="Visibility" class="form-label">公開範囲</label>
+                        <select asp-for="Visibility">
+                            @foreach (var v in Enum.GetValues<Visibility>())
+                            {
+                                <option value="@v" selected="@(Model.Visibility == v)">
+                                    @DisplayNames.Of(v) — @DisplayNames.DescriptionOf(v)
+                                </option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Status" class="form-label">公開状態</label>
+                        <select asp-for="Status">
+                            @foreach (var s in Enum.GetValues<ContentStatus>())
+                            {
+                                <option value="@s" selected="@(Model.Status == s)">@DisplayNames.Of(s)</option>
+                            }
+                        </select>
+                        <span class="form-hint">「公開中」にしない限り、公開範囲が「公開」でも表示されません。</span>
+                    </div>
+
+                    <label class="check">
+                        <input asp-for="IsPinned" type="checkbox" />
+                        <span>一覧の先頭に固定する</span>
+                    </label>
+
+                    <button type="submit" class="btn btn-primary btn-block" style="margin-top:.8rem">保存する</button>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-head">分類</div>
+                <div class="panel-body">
+                    <div class="form-group">
+                        <label asp-for="CategoryId" class="form-label">カテゴリ</label>
+                        <select asp-for="CategoryId">
+                            <option value="">未分類</option>
+                            @foreach (var c in Model.Categories)
+                            {
+                                <option value="@c.Id" selected="@(Model.CategoryId == c.Id)">@c.Name</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="form-group" style="margin-bottom:0">
+                        <span class="form-label">タグ</span>
+                        @foreach (var tag in Model.Tags)
+                        {
+                            <label class="check">
+                                <input type="checkbox" name="TagIds" value="@tag.Id"
+                                       checked="@Model.TagIds.Contains(tag.Id)" />
+                                <span>@tag.Name</span>
+                            </label>
+                        }
+                        @if (Model.Tags.Count == 0)
+                        {
+                            <p class="text-sm text-muted">
+                                タグがありません。<a asp-controller="Taxonomy" asp-action="Index">カテゴリ / タグ</a>から追加できます。
+                            </p>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            @if (!Model.IsNew)
+            {
+                <div class="panel">
+                    <div class="panel-head">共有URL(リンク限定用)</div>
+                    <div class="panel-body">
+                        <div class="text-xs mono text-faint" style="word-break:break-all">@shareUrl</div>
+                        <div class="row" style="margin-top:.7rem">
+                            <button type="button" class="btn btn-sm copy-btn" data-copy="@shareUrl">コピー</button>
+                        </div>
+                        <p class="text-xs text-faint" style="margin:.7rem 0 0">
+                            公開範囲が「リンク限定」のとき、このURLを知っている人だけが閲覧できます。
+                        </p>
+                    </div>
+                </div>
+            }
+        </aside>
+    </div>
+</form>
+
+@if (!Model.IsNew)
+{
+    <div class="row" style="margin-top:1.4rem">
+        <form method="post" asp-action="RegenerateToken">
+            <input type="hidden" name="id" value="@Model.Id" />
+            <button type="submit" class="btn btn-sm"
+                    data-confirm="共有URLを再発行します。以前のURLは開けなくなります。よろしいですか?">
+                共有URLを再発行
+            </button>
+        </form>
+        <form method="post" asp-action="Delete">
+            <input type="hidden" name="id" value="@Model.Id" />
+            <button type="submit" class="btn btn-sm btn-danger"
+                    data-confirm="この記事を削除します。元に戻せません。よろしいですか?">
+                記事を削除
+            </button>
+        </form>
+    </div>
+}

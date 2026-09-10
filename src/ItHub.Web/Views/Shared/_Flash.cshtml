@@ -1,0 +1,8 @@
+@{
+    var message = TempData["Flash"] as string;
+    var kind = TempData["FlashKind"] as string ?? "success";
+}
+@if (!string.IsNullOrEmpty(message))
+{
+    <div class="alert alert-@kind" role="status">@message</div>
+}

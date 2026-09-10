@@ -1,0 +1,96 @@
+@model List<Skill>
+@{
+    var editing = (Skill)ViewBag.Editing;
+}
+
+<div class="admin-head">
+    <div>
+        <h1>スキル</h1>
+        <p>プロフィールページに表示される一覧です。分類ごとにまとめて表示されます。</p>
+    </div>
+    @if (editing.Id != 0)
+    {
+        <a class="btn btn-sm" asp-action="Index">新規追加に切り替え</a>
+    }
+</div>
+
+<div class="grid" style="grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr);align-items:start;gap:1.4rem">
+    <div class="table-wrap">
+        <table class="data">
+            <thead>
+                <tr><th>順</th><th>分類</th><th>スキル</th><th>習熟度</th><th></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var s in Model)
+                {
+                    <tr>
+                        <td class="text-faint text-sm">@s.SortOrder</td>
+                        <td class="text-sm nowrap">@s.Category</td>
+                        <td>
+                            <a asp-action="Index" asp-route-edit="@s.Id">@s.Name</a>
+                            <div class="text-xs text-faint">@s.Note</div>
+                        </td>
+                        <td>
+                            <div class="level">
+                                @for (var i = 1; i <= 5; i++)
+                                {
+                                    <i class="@(i <= s.Level ? "on" : "")"></i>
+                                }
+                            </div>
+                        </td>
+                        <td class="nowrap">
+                            <form method="post" asp-action="Delete" style="display:inline">
+                                <input type="hidden" name="id" value="@s.Id" />
+                                <button type="submit" class="btn btn-sm btn-ghost"
+                                        data-confirm="このスキルを削除します。よろしいですか?">削除</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                @if (Model.Count == 0)
+                {
+                    <tr><td colspan="5" class="text-muted">スキルがありません。</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="panel">
+        <div class="panel-head">@(editing.Id == 0 ? "スキルを追加" : "スキルを編集")</div>
+        <div class="panel-body">
+            <form method="post" asp-action="Save">
+                <input type="hidden" name="Id" value="@editing.Id" />
+                <div class="form-group">
+                    <label class="form-label" for="category">分類</label>
+                    <input id="category" name="Category" value="@editing.Category"
+                           placeholder="例) 開発 / クラウド / 業務知識" list="skill-categories" />
+                    <datalist id="skill-categories">
+                        @foreach (var c in Model.Select(x => x.Category).Distinct())
+                        {
+                            <option value="@c"></option>
+                        }
+                    </datalist>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="name">スキル名</label>
+                    <input id="name" name="Name" value="@editing.Name" />
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="level">習熟度 (1〜5)</label>
+                        <input id="level" name="Level" type="number" min="1" max="5" value="@(editing.Level == 0 ? 3 : editing.Level)" />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="sort">並び順</label>
+                        <input id="sort" name="SortOrder" type="number" value="@editing.SortOrder" />
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="note">補足</label>
+                    <input id="note" name="Note" value="@editing.Note" />
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">保存する</button>
+            </form>
+        </div>
+    </div>
+</div>

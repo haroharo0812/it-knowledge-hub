@@ -1,0 +1,164 @@
+@model DashboardViewModel
+@{
+    var maxStatus = Model.StatusBreakdown.Count == 0 ? 1 : Model.StatusBreakdown.Max(x => x.Count);
+    var totalArticles = Model.ArticleVisibility.Sum(x => x.Count);
+}
+
+<div class="admin-head">
+    <div>
+        <h1>ダッシュボード</h1>
+        <p>未対応の依頼と、公開範囲の内訳をひと目で確認できます。</p>
+    </div>
+    <div class="row">
+        <a class="btn btn-primary btn-sm" asp-controller="Articles" asp-action="Create">記事を書く</a>
+        <a class="btn btn-sm" asp-controller="Tickets" asp-action="Index" asp-route-openOnly="true">未対応を見る</a>
+    </div>
+</div>
+
+<div class="stat-tiles">
+    <div class="tile">
+        <div class="k">🎫 未対応の依頼</div>
+        <div class="v">@Model.OpenTickets</div>
+        <div class="s">うち新規受付 @Model.NewTickets 件</div>
+    </div>
+    <div class="tile">
+        <div class="k">📅 今月の受付</div>
+        <div class="v">@Model.TicketsThisMonth</div>
+        <div class="s">@DateTime.Now.ToString("yyyy年M月")</div>
+    </div>
+    <div class="tile">
+        <div class="k">📄 記事</div>
+        <div class="v">@Model.ArticleCount</div>
+        <div class="s">下書き @Model.DraftCount 件</div>
+    </div>
+    <div class="tile">
+        <div class="k">👥 登録者</div>
+        <div class="v">@Model.MemberCount</div>
+        <div class="s">管理者を含む</div>
+    </div>
+</div>
+
+<div class="grid grid-2" style="margin-top:1.5rem">
+    <div class="panel">
+        <div class="panel-head">依頼の状態</div>
+        <div class="panel-body">
+            @if (Model.StatusBreakdown.Count == 0)
+            {
+                <p class="text-muted text-sm" style="margin:0">依頼はまだありません。</p>
+            }
+            @foreach (var (status, count) in Model.StatusBreakdown)
+            {
+                <div style="margin-bottom:.7rem">
+                    <div class="row-between text-sm" style="margin-bottom:.25rem">
+                        <a asp-controller="Tickets" asp-action="Index" asp-route-status="@status">
+                            <span class="badge @DisplayNames.BadgeOf(status)">@DisplayNames.Of(status)</span>
+                        </a>
+                        <b>@count</b>
+                    </div>
+                    <div class="bar"><span style="width:@(count * 100 / maxStatus)%"></span></div>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-head">記事の公開範囲</div>
+        <div class="panel-body">
+            @foreach (var (vis, count) in Model.ArticleVisibility)
+            {
+                <div style="margin-bottom:.7rem">
+                    <div class="row-between text-sm" style="margin-bottom:.25rem">
+                        <a asp-controller="Articles" asp-action="Index" asp-route-visibility="@vis">
+                            <span class="badge @DisplayNames.BadgeOf(vis)">@DisplayNames.Of(vis)</span>
+                        </a>
+                        <b>@count</b>
+                    </div>
+                    <div class="bar"><span style="width:@(totalArticles == 0 ? 0 : count * 100 / totalArticles)%"></span></div>
+                </div>
+            }
+            <p class="text-xs text-faint" style="margin:.8rem 0 0">
+                「非公開」は管理者だけ、「リンク限定」は共有URLを知る人だけが開けます。
+            </p>
+        </div>
+    </div>
+</div>
+
+<div class="grid grid-2" style="margin-top:1.5rem">
+    <div class="panel">
+        <div class="panel-head">
+            最近の依頼
+            <a class="text-sm" asp-controller="Tickets" asp-action="Index">一覧へ</a>
+        </div>
+        <div class="table-wrap" style="border:0;border-radius:0">
+            <table class="data">
+                <tbody>
+                    @foreach (var t in Model.RecentTickets)
+                    {
+                        <tr>
+                            <td class="mono text-xs nowrap">@t.TicketNo</td>
+                            <td><a asp-controller="Tickets" asp-action="Details" asp-route-id="@t.Id">@t.Title</a></td>
+                            <td class="nowrap"><span class="badge @DisplayNames.BadgeOf(t.Status)">@DisplayNames.Of(t.Status)</span></td>
+                            <td class="nowrap text-xs text-faint">@Fmt.Relative(t.CreatedAt)</td>
+                        </tr>
+                    }
+                    @if (Model.RecentTickets.Count == 0)
+                    {
+                        <tr><td class="text-muted">依頼はまだありません。</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-head">
+            最近更新した記事
+            <a class="text-sm" asp-controller="Articles" asp-action="Index">一覧へ</a>
+        </div>
+        <div class="table-wrap" style="border:0;border-radius:0">
+            <table class="data">
+                <tbody>
+                    @foreach (var a in Model.RecentArticles)
+                    {
+                        <tr>
+                            <td><a asp-controller="Articles" asp-action="Edit" asp-route-id="@a.Id">@a.Title</a></td>
+                            <td class="nowrap"><span class="badge @DisplayNames.BadgeOf(a.Visibility)">@DisplayNames.Of(a.Visibility)</span></td>
+                            <td class="nowrap text-xs text-faint">@Fmt.Relative(a.UpdatedAt)</td>
+                        </tr>
+                    }
+                    @if (Model.RecentArticles.Count == 0)
+                    {
+                        <tr><td class="text-muted">記事はまだありません。</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="panel" style="margin-top:1.5rem">
+    <div class="panel-head">
+        最近の操作履歴
+        <a class="text-sm" asp-controller="Audit" asp-action="Index">すべて見る</a>
+    </div>
+    <div class="table-wrap" style="border:0;border-radius:0">
+        <table class="data">
+            <tbody>
+                @foreach (var log in Model.RecentAudit)
+                {
+                    <tr>
+                        <td class="nowrap text-xs text-faint">@Fmt.DateTime(log.CreatedAt)</td>
+                        <td class="mono text-xs">@log.Action</td>
+                        <td class="text-sm">@log.EntityType @log.EntityId</td>
+                        <td class="text-sm text-muted">@log.Detail</td>
+                        <td class="text-xs text-faint nowrap">@log.ActorName</td>
+                    </tr>
+                }
+                @if (Model.RecentAudit.Count == 0)
+                {
+                    <tr><td class="text-muted">履歴はまだありません。</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

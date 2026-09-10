@@ -1,0 +1,139 @@
+@model KnowledgeListViewModel
+@{
+    var viewer = ViewerContext.From(User);
+
+    // 現在の絞り込み条件(ページ番号は含めない)。リンクへ引き継ぐために使う。
+    Dictionary<string, string?> Base()
+    {
+        var d = new Dictionary<string, string?>();
+        if (!string.IsNullOrWhiteSpace(Model.Query)) d["q"] = Model.Query;
+        if (!string.IsNullOrWhiteSpace(Model.CategorySlug)) d["category"] = Model.CategorySlug;
+        if (!string.IsNullOrWhiteSpace(Model.TagSlug)) d["tag"] = Model.TagSlug;
+        if (Model.Sort != "new") d["sort"] = Model.Sort;
+        return d;
+    }
+
+    Dictionary<string, string?> With(string key, string? value)
+    {
+        var d = Base();
+        if (string.IsNullOrWhiteSpace(value)) d.Remove(key); else d[key] = value;
+        return d;
+    }
+
+    var clearCategory = With("category", null);
+    var hasFilter = !string.IsNullOrWhiteSpace(Model.Query)
+                    || !string.IsNullOrWhiteSpace(Model.CategorySlug)
+                    || !string.IsNullOrWhiteSpace(Model.TagSlug);
+}
+
+<div class="page">
+    <div class="container">
+        <partial name="_Flash" />
+
+        <div class="section-head">
+            <h1 style="margin-bottom:.3rem">ナレッジ</h1>
+            <p>
+                調べたこと、作ったもの、つまずいた記録。
+                @if (viewer.IsAdmin)
+                {
+                    <b>管理者として閲覧中のため、下書きと非公開記事も表示されています。</b>
+                }
+                else if (viewer.IsMember)
+                {
+                    <text>ログイン中のため、登録者限定の記事も表示されています。</text>
+                }
+                else
+                {
+                    <text>登録者限定の記事は、<a asp-controller="Account" asp-action="Register">メンバー登録</a>でご覧いただけます。</text>
+                }
+            </p>
+        </div>
+
+        <form method="get" class="card" style="margin-bottom:1.6rem">
+            <div class="row" style="gap:.7rem">
+                <div style="flex:1 1 260px">
+                    <label class="visually-hidden" for="q">キーワード</label>
+                    <input type="search" id="q" name="q" value="@Model.Query"
+                           placeholder="キーワードで検索(タイトル・要約・本文)" />
+                </div>
+                <div style="flex:0 0 170px">
+                    <label class="visually-hidden" for="sort">並び順</label>
+                    <select id="sort" name="sort" data-autosubmit>
+                        <option value="new" selected="@(Model.Sort == "new")">新しい順</option>
+                        <option value="popular" selected="@(Model.Sort == "popular")">よく読まれた順</option>
+                        <option value="old" selected="@(Model.Sort == "old")">古い順</option>
+                    </select>
+                </div>
+                @if (!string.IsNullOrWhiteSpace(Model.CategorySlug))
+                {
+                    <input type="hidden" name="category" value="@Model.CategorySlug" />
+                }
+                @if (!string.IsNullOrWhiteSpace(Model.TagSlug))
+                {
+                    <input type="hidden" name="tag" value="@Model.TagSlug" />
+                }
+                <button type="submit" class="btn btn-primary">検索</button>
+            </div>
+
+            <div class="row" style="margin-top:.9rem">
+                <a class="chip @(string.IsNullOrEmpty(Model.CategorySlug) ? "on" : "")"
+                   asp-action="Index" asp-all-route-data="clearCategory">すべて</a>
+                @foreach (var c in Model.Categories)
+                {
+                    var isOn = Model.CategorySlug == c.Slug;
+                    var rv = With("category", isOn ? null : c.Slug);
+                    <a class="chip @(isOn ? "on" : "")" asp-action="Index" asp-all-route-data="rv">
+                        <span class="cat-dot" style="background:@c.ColorHex"></span>@c.Name
+                    </a>
+                }
+            </div>
+
+            <div class="row" style="margin-top:.6rem">
+                <span class="text-xs text-faint">タグ:</span>
+                @foreach (var t in Model.Tags)
+                {
+                    var isOn = Model.TagSlug == t.Slug;
+                    var rv = With("tag", isOn ? null : t.Slug);
+                    <a class="chip text-xs @(isOn ? "on" : "")" asp-action="Index" asp-all-route-data="rv">#@t.Name</a>
+                }
+            </div>
+        </form>
+
+        <div class="row-between" style="margin-bottom:1rem">
+            <span class="text-sm text-muted">@Model.Result.TotalCount 件</span>
+            @if (hasFilter)
+            {
+                <a class="btn btn-sm btn-ghost" asp-action="Index">絞り込みを解除</a>
+            }
+        </div>
+
+        @if (Model.Result.Items.Count == 0)
+        {
+            <div class="empty">
+                <span class="mark">🔍</span>
+                条件に合う記事が見つかりませんでした。<br />
+                <span class="text-sm">キーワードを短くするか、カテゴリの絞り込みを外してみてください。</span>
+            </div>
+        }
+        else
+        {
+            <div class="grid grid-3">
+                @foreach (var a in Model.Result.Items)
+                {
+                    <partial name="_ArticleCard" model="a" />
+                }
+            </div>
+
+            var pager = new PagerViewModel
+            {
+                Page = Model.Result.Page,
+                TotalPages = Model.Result.TotalPages,
+                TotalCount = Model.Result.TotalCount,
+                Action = "Index",
+                Controller = "Knowledge",
+                RouteValues = Base(),
+            };
+            <partial name="_Pager" model="pager" />
+        }
+    </div>
+</div>

@@ -1,0 +1,42 @@
+@model PagerViewModel
+@if (Model.TotalPages > 1)
+{
+    <nav class="pager" aria-label="ページ送り">
+        @if (Model.Page > 1)
+        {
+            <a asp-action="@Model.Action" asp-controller="@Model.Controller" asp-all-route-data="Model.ValuesFor(Model.Page - 1)">前へ</a>
+        }
+        else
+        {
+            <span class="disabled">前へ</span>
+        }
+
+        @{ var last = 0; }
+        @foreach (var p in Model.Window())
+        {
+            if (last > 0 && p - last > 1)
+            {
+                <span class="disabled">…</span>
+            }
+            last = p;
+
+            if (p == Model.Page)
+            {
+                <span class="current" aria-current="page">@p</span>
+            }
+            else
+            {
+                <a asp-action="@Model.Action" asp-controller="@Model.Controller" asp-all-route-data="Model.ValuesFor(p)">@p</a>
+            }
+        }
+
+        @if (Model.Page < Model.TotalPages)
+        {
+            <a asp-action="@Model.Action" asp-controller="@Model.Controller" asp-all-route-data="Model.ValuesFor(Model.Page + 1)">次へ</a>
+        }
+        else
+        {
+            <span class="disabled">次へ</span>
+        }
+    </nav>
+}

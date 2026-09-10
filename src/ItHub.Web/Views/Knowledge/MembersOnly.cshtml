@@ -1,0 +1,25 @@
+@model Article
+<div class="page">
+    <div class="container" style="max-width:640px">
+        <div class="card" style="padding:2.4rem 2rem;text-align:center">
+            <span class="badge vis-members">登録者限定</span>
+            <h1 style="margin:1rem 0 .6rem">@Model.Title</h1>
+            @if (!string.IsNullOrWhiteSpace(Model.Summary))
+            {
+                <p class="text-muted">@Model.Summary</p>
+            }
+            <p class="text-sm text-muted">
+                この記事は登録メンバーの方のみご覧いただけます。
+                メンバー登録は無料で、メールアドレスと表示名だけで完了します。
+            </p>
+            <div class="row" style="justify-content:center;margin-top:1.4rem">
+                <a class="btn btn-primary" asp-controller="Account" asp-action="Register">メンバー登録する</a>
+                <a class="btn btn-ghost" asp-controller="Account" asp-action="Login"
+                   asp-route-returnUrl="@Url.Action("Details", "Knowledge", new { slug = Model.Slug })">ログイン</a>
+            </div>
+        </div>
+        <p style="text-align:center;margin-top:1.2rem">
+            <a class="text-sm" asp-controller="Knowledge" asp-action="Index">ナレッジ一覧へ戻る</a>
+        </p>
+    </div>
+</div>

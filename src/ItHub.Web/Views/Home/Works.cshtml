@@ -1,0 +1,104 @@
+@model WorksViewModel
+
+<div class="page">
+    <div class="container">
+        <partial name="_Flash" />
+
+        <div class="section-head">
+            <h1 style="margin-bottom:.3rem">実績</h1>
+            <p>
+                掲載の許可をいただいたもの、および匿名化して差し支えのないものだけを載せています。
+                取引先が特定できる情報は、公開範囲を絞って管理しています。
+            </p>
+        </div>
+
+        @if (Model.HiddenForGuestCount > 0)
+        {
+            <div class="alert alert-info">
+                <b>登録者限定の実績が @Model.HiddenForGuestCount 件あります。</b>
+                <a asp-controller="Account" asp-action="Register">メンバー登録</a>
+                または <a asp-controller="Account" asp-action="Login">ログイン</a> でご覧いただけます。
+            </div>
+        }
+
+        @if (Model.Works.Count == 0)
+        {
+            <div class="empty"><span class="mark">🗂</span>公開中の実績はまだありません。</div>
+        }
+        else
+        {
+            <div class="grid grid-2">
+                @foreach (var w in Model.Works)
+                {
+                    <div class="card card-hover">
+                        <div class="card-head">
+                            <h3 class="card-title" style="margin:0">@w.Title</h3>
+                            @if (w.Visibility != Visibility.Public)
+                            {
+                                <span class="badge @DisplayNames.BadgeOf(w.Visibility)">@DisplayNames.Of(w.Visibility)</span>
+                            }
+                        </div>
+                        <div class="row text-xs text-faint" style="margin-bottom:.7rem">
+                            @if (!string.IsNullOrWhiteSpace(w.ClientLabel))
+                            {
+                                <span>👤 @w.ClientLabel</span>
+                            }
+                            @if (!string.IsNullOrWhiteSpace(w.Period))
+                            {
+                                <span>🗓 @w.Period</span>
+                            }
+                        </div>
+                        <p class="text-muted text-sm">@w.Summary</p>
+                        <div class="row" style="margin-top:.8rem">
+                            @foreach (var t in w.TechnologyList)
+                            {
+                                <span class="chip text-xs">@t</span>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+
+        @if (Model.PublicTickets.Count > 0)
+        {
+            <h2>公開しているご依頼の記録</h2>
+            <p class="text-muted text-sm">
+                依頼者名・連絡先・本文は非公開です。掲載しているのは、公開の同意をいただいた要約のみです。
+            </p>
+            <div class="table-wrap">
+                <table class="data">
+                    <thead>
+                        <tr>
+                            <th>受付番号</th>
+                            <th>種別</th>
+                            <th>内容(公開用の要約)</th>
+                            <th>状態</th>
+                            <th class="nowrap">受付日</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var t in Model.PublicTickets)
+                        {
+                            <tr>
+                                <td class="mono nowrap">@t.TicketNo</td>
+                                <td class="nowrap">@DisplayNames.Of(t.RequestType)</td>
+                                <td>@t.PublicSummary</td>
+                                <td><span class="badge @DisplayNames.BadgeOf(t.Status)">@DisplayNames.Of(t.Status)</span></td>
+                                <td class="nowrap text-muted">@Fmt.Date(t.CreatedAt)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+
+        <div class="cta" style="margin-top:3rem">
+            <h2>同じような課題をお持ちですか</h2>
+            <p>近い事例があれば、その進め方をそのままご説明できます。まずはご相談ください。</p>
+            <a class="btn btn-primary btn-lg" style="margin-top:1.2rem" asp-controller="Request" asp-action="Index">
+                依頼チケットを発行する
+            </a>
+        </div>
+    </div>
+</div>

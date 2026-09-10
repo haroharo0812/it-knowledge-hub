@@ -1,0 +1,29 @@
+@model int
+<div class="page">
+    <div class="container" style="max-width:620px;text-align:center">
+        <div class="card" style="padding:3rem 2rem">
+            <div style="font-size:3rem;font-weight:800;color:var(--muted);line-height:1">@Model</div>
+            <h1 style="margin-top:1rem">
+                @(Model == 404 ? "ページが見つかりません" : Model == 429 ? "アクセスが集中しています" : "エラーが発生しました")
+            </h1>
+            <p class="text-muted">
+                @if (Model == 404)
+                {
+                    <text>URL が変更されたか、公開範囲の設定により表示できない可能性があります。</text>
+                }
+                else if (Model == 429)
+                {
+                    <text>短時間に多くの送信がありました。しばらく時間をおいてからお試しください。</text>
+                }
+                else
+                {
+                    <text>お手数ですが、しばらくしてからもう一度お試しください。</text>
+                }
+            </p>
+            <div class="row" style="justify-content:center;margin-top:1.4rem">
+                <a class="btn btn-primary" asp-controller="Home" asp-action="Index">トップへ戻る</a>
+                <a class="btn btn-ghost" asp-controller="Knowledge" asp-action="Index">ナレッジを見る</a>
+            </div>
+        </div>
+    </div>
+</div>

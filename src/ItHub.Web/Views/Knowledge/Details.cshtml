@@ -1,0 +1,126 @@
+@model ArticleDetailViewModel
+@{
+    var a = Model.Article;
+    var shareUrl = Url.Action("Shared", "Knowledge", new { token = a.ShareToken }, Context.Request.Scheme);
+}
+
+<div class="page">
+    <div class="container">
+        <partial name="_Flash" />
+
+        <nav class="text-sm text-muted" style="margin-bottom:1.2rem">
+            <a asp-controller="Knowledge" asp-action="Index">ナレッジ</a>
+            @if (a.Category is not null)
+            {
+                <text> / </text>
+                <a asp-controller="Knowledge" asp-action="Index" asp-route-category="@a.Category.Slug">@a.Category.Name</a>
+            }
+        </nav>
+
+        @if (a.Visibility != Visibility.Public || a.Status != ContentStatus.Published)
+        {
+            <div class="alert alert-warn">
+                <b>この記事の公開範囲は「@DisplayNames.Of(a.Visibility)」です。</b>
+                @DisplayNames.DescriptionOf(a.Visibility)
+                @if (a.Status != ContentStatus.Published)
+                {
+                    <text> 公開状態は「@DisplayNames.Of(a.Status)」です。</text>
+                }
+                @if (Model.ViaShareLink)
+                {
+                    <text> 共有URLでご覧になっています。URLの取り扱いにご注意ください。</text>
+                }
+            </div>
+        }
+
+        <div class="article-layout">
+            <article>
+                <div class="row text-xs" style="margin-bottom:.9rem">
+                    @if (a.Category is not null)
+                    {
+                        <span class="chip"><span class="cat-dot" style="background:@a.Category.ColorHex"></span>@a.Category.Name</span>
+                    }
+                    <span class="badge @DisplayNames.BadgeOf(a.Visibility)">@DisplayNames.Of(a.Visibility)</span>
+                </div>
+
+                <h1 style="margin-bottom:.6rem">@a.Title</h1>
+
+                @if (!string.IsNullOrWhiteSpace(a.Summary))
+                {
+                    <p class="text-muted" style="font-size:1rem">@a.Summary</p>
+                }
+
+                <div class="article-meta" style="padding-bottom:1.2rem;border-bottom:1px solid var(--border);margin-bottom:1.8rem">
+                    <span>公開 @Fmt.Date(a.PublishedAt ?? a.CreatedAt)</span>
+                    @if (a.UpdatedAt.Date != (a.PublishedAt ?? a.CreatedAt).Date)
+                    {
+                        <span>更新 @Fmt.Date(a.UpdatedAt)</span>
+                    }
+                    <span>👁 @a.ViewCount</span>
+                    @if (a.Author is not null)
+                    {
+                        <span>✍ @a.Author.DisplayName</span>
+                    }
+                </div>
+
+                <div class="prose" data-prose>
+                    @Model.BodyHtml
+                </div>
+
+                @if (a.ArticleTags.Count > 0)
+                {
+                    <div class="row" style="margin-top:2.4rem">
+                        @foreach (var at in a.ArticleTags)
+                        {
+                            <a class="chip" asp-controller="Knowledge" asp-action="Index" asp-route-tag="@at.Tag.Slug">#@at.Tag.Name</a>
+                        }
+                    </div>
+                }
+
+                @if (User.IsInRole(Roles.Admin))
+                {
+                    <div class="card no-print" style="margin-top:2rem">
+                        <div class="row-between">
+                            <div>
+                                <b class="text-sm">管理者向けの操作</b>
+                                <div class="text-xs text-faint mono" style="margin-top:.3rem;word-break:break-all">@shareUrl</div>
+                            </div>
+                            <div class="row">
+                                <button type="button" class="btn btn-sm copy-btn" data-copy="@shareUrl">共有URLをコピー</button>
+                                <a class="btn btn-sm" asp-area="Admin" asp-controller="Articles" asp-action="Edit" asp-route-id="@a.Id">編集</a>
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                @if (Model.Related.Count > 0)
+                {
+                    <h2>関連する記事</h2>
+                    <div class="grid grid-3">
+                        @foreach (var r in Model.Related)
+                        {
+                            <partial name="_ArticleCard" model="r" />
+                        }
+                    </div>
+                }
+
+                <div class="cta no-print" style="margin-top:3rem">
+                    <h2 style="font-size:1.2rem">この内容について相談したい</h2>
+                    <p class="text-sm">記事の内容に関するご質問や、同種の課題のご相談を受け付けています。</p>
+                    <a class="btn btn-primary" style="margin-top:1rem" asp-controller="Request" asp-action="Index">依頼チケットを発行する</a>
+                </div>
+            </article>
+
+            @if (Model.Toc.Count > 0)
+            {
+                <aside class="toc no-print">
+                    <div class="toc-title">目次</div>
+                    @foreach (var t in Model.Toc)
+                    {
+                        <a href="#@t.Id" class="@(t.Level == 3 ? "lv3" : "")">@t.Text</a>
+                    }
+                </aside>
+            }
+        </div>
+    </div>
+</div>

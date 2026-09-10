@@ -1,0 +1,55 @@
+@model List<AuditLog>
+@{
+    var actions = (List<string>)ViewBag.Actions;
+    var selected = ViewBag.Action as string;
+}
+
+<div class="admin-head">
+    <div>
+        <h1>操作履歴</h1>
+        <p>公開範囲の変更や権限の付与など、後から説明が必要になる操作を記録しています。</p>
+    </div>
+</div>
+
+<form method="get" class="filter-bar card">
+    <div class="form-group">
+        <label class="form-label" for="action">操作</label>
+        <select id="action" name="action" data-autosubmit>
+            <option value="">すべて</option>
+            @foreach (var a in actions)
+            {
+                <option value="@a" selected="@(selected == a)">@a</option>
+            }
+        </select>
+    </div>
+    <button type="submit" class="btn btn-primary btn-sm" style="margin-bottom:.35rem">絞り込む</button>
+    <a class="btn btn-ghost btn-sm" style="margin-bottom:.35rem" asp-action="Index">解除</a>
+</form>
+
+@if (Model.Count == 0)
+{
+    <div class="empty"><span class="mark">📋</span>履歴はまだありません。</div>
+}
+else
+{
+    <div class="table-wrap">
+        <table class="data">
+            <thead>
+                <tr><th class="nowrap">日時</th><th>操作</th><th>対象</th><th>内容</th><th>実行者</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var log in Model)
+                {
+                    <tr>
+                        <td class="text-xs text-faint nowrap">@Fmt.DateTime(log.CreatedAt)</td>
+                        <td class="mono text-xs nowrap">@log.Action</td>
+                        <td class="text-sm nowrap">@log.EntityType @log.EntityId</td>
+                        <td class="text-sm text-muted">@log.Detail</td>
+                        <td class="text-xs text-faint nowrap">@log.ActorName</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <p class="text-xs text-faint" style="margin-top:.8rem">直近 @Model.Count 件を表示しています。</p>
+}

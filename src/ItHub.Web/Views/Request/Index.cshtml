@@ -1,0 +1,167 @@
+@model RequestFormViewModel
+@{
+    var types = new[]
+    {
+        (RequestType.Consulting, "進め方から一緒に考えます"),
+        (RequestType.Estimate,   "概算のお見積をお出しします"),
+        (RequestType.Development,"設計・実装をお引き受けします"),
+        (RequestType.Research,   "調査してレポートにまとめます"),
+        (RequestType.Training,   "勉強会・研修を実施します"),
+        (RequestType.Other,      "上記に当てはまらないご相談"),
+    };
+}
+
+<div class="page">
+    <div class="container">
+        <div class="grid" style="grid-template-columns:minmax(0,1.7fr) minmax(270px,1fr);align-items:start;gap:2.4rem">
+            <div>
+                <h1>お仕事のご依頼</h1>
+                <p class="text-muted">
+                    送信すると受付番号(チケット)が発行されます。要件が固まっていない段階のご相談でも構いません。
+                    @Model.ResponseNote
+                </p>
+
+                <form method="post" enctype="multipart/form-data" class="card" style="margin-top:1.4rem">
+                    <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+
+                    @* 自動投稿よけ。人には見えない入力欄。 *@
+                    <div style="position:absolute;left:-9999px" aria-hidden="true">
+                        <label>Website</label>
+                        <input asp-for="Website" tabindex="-1" autocomplete="off" />
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">ご依頼の種別</label>
+                        <div class="radio-cards">
+                            @foreach (var (type, note) in types)
+                            {
+                                <label class="radio-card">
+                                    <input type="radio" asp-for="RequestType" value="@type" />
+                                    <b>@DisplayNames.Of(type)</b>
+                                    <small>@note</small>
+                                </label>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Title" class="form-label">件名<span class="required">必須</span></label>
+                        <input asp-for="Title" placeholder="例) 勤怠集計の自動化について相談したい" />
+                        <span asp-validation-for="Title" class="field-error"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Body" class="form-label">ご相談内容<span class="required">必須</span></label>
+                        <textarea asp-for="Body" rows="10"
+                                  placeholder="現在お困りのこと、実現したいこと、いま分かっている前提などをご記入ください。&#10;箇条書きで構いません。"></textarea>
+                        <span class="form-hint">
+                            伝えづらい場合は「何が分からないのか分からない」とだけ書いていただいても大丈夫です。
+                        </span>
+                        <span asp-validation-for="Body" class="field-error"></span>
+                    </div>
+
+                    <hr />
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label asp-for="RequesterName" class="form-label">お名前<span class="required">必須</span></label>
+                            <input asp-for="RequesterName" autocomplete="name" />
+                            <span asp-validation-for="RequesterName" class="field-error"></span>
+                        </div>
+                        <div class="form-group">
+                            <label asp-for="RequesterEmail" class="form-label">メールアドレス<span class="required">必須</span></label>
+                            <input asp-for="RequesterEmail" type="email" autocomplete="email" />
+                            <span asp-validation-for="RequesterEmail" class="field-error"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label asp-for="RequesterCompany" class="form-label">会社名・組織名</label>
+                            <input asp-for="RequesterCompany" autocomplete="organization" />
+                        </div>
+                        <div class="form-group">
+                            <label asp-for="RequesterPhone" class="form-label">電話番号</label>
+                            <input asp-for="RequesterPhone" autocomplete="tel" />
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label asp-for="BudgetNote" class="form-label">ご予算の目安</label>
+                            <input asp-for="BudgetNote" placeholder="例) 30万円程度 / 未定" />
+                        </div>
+                        <div class="form-group">
+                            <label asp-for="DesiredDate" class="form-label">ご希望の期日</label>
+                            <input asp-for="DesiredDate" type="date" />
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Attachment" class="form-label">添付ファイル</label>
+                        <input asp-for="Attachment" type="file" />
+                        <span class="form-hint">
+                            @string.Join(" / ", AttachmentStore.AllowedExtensions) — 1ファイル @(AttachmentStore.MaxBytes / 1024 / 1024)MB まで。
+                            添付ファイルは管理者以外は閲覧できません。
+                        </span>
+                        <span asp-validation-for="Attachment" class="field-error"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="check">
+                            <input asp-for="AgreePrivacy" type="checkbox" aria-label="個人情報の取り扱いに同意する" />
+                            <span>
+                                <a asp-controller="Home" asp-action="Privacy" target="_blank" rel="noopener">個人情報の取り扱い</a>
+                                に同意します。<span class="required">必須</span>
+                            </span>
+                        </label>
+                        <span asp-validation-for="AgreePrivacy" class="field-error"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-lg btn-block">この内容で依頼チケットを発行する</button>
+                    <p class="text-xs text-faint" style="margin:.9rem 0 0;text-align:center">
+                        送信後の画面に表示される<b>受付番号</b>と<b>照会キー</b>は、必ず控えてください。
+                    </p>
+                </form>
+            </div>
+
+            <aside class="stack">
+                <div class="panel">
+                    <div class="panel-head">ご依頼いただけること</div>
+                    <div class="panel-body">
+                        @foreach (var o in Model.Offerings)
+                        {
+                            <div style="padding:.55rem 0;border-bottom:1px solid var(--border)">
+                                <div style="font-size:.9rem"><b>@o.Icon @o.Title</b></div>
+                                <div class="text-xs text-faint">
+                                    @o.PriceNote @(string.IsNullOrWhiteSpace(o.LeadTimeNote) ? "" : $"/ {o.LeadTimeNote}")
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-head">お預かりする情報の扱い</div>
+                    <div class="panel-body text-sm text-muted stack">
+                        <p style="margin:0">
+                            ご依頼の内容は<b>既定で非公開</b>です。実績として掲載する場合は、事前にご了承をいただいたうえで、
+                            個人情報を含まない要約のみを公開します。
+                        </p>
+                        <p style="margin:0">
+                            照会キーはハッシュ化して保存され、管理者でも元の値を復元できません。
+                        </p>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-head">すでに依頼済みの方</div>
+                    <div class="panel-body">
+                        <p class="text-sm text-muted">受付番号と照会キーで進捗を確認できます。</p>
+                        <a class="btn btn-block" asp-controller="Track" asp-action="Index">依頼状況を照会する</a>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>IT Knowledge Hub 設計書</title>
+<style>
+:root{
+  --ink:#16202e; --ink-strong:#0a1220; --muted:#5b6b81; --faint:#8494a8;
+  --line:#dde4ed; --line-strong:#c3cede; --paper:#ffffff; --bg:#f6f8fb; --bg2:#f0f4f9;
+  --accent:#2563eb; --accent-soft:#e8effd; --green:#0f9d58; --green-soft:#e6f5ec;
+  --amber:#b45309; --amber-soft:#fdf1e0; --red:#c62828; --red-soft:#fdeaea;
+  --purple:#6d28d9; --purple-soft:#f0e9fd;
+  --font:system-ui,-apple-system,"Segoe UI","Yu Gothic UI","Hiragino Kaku Gothic ProN","Noto Sans JP",Meiryo,sans-serif;
+  --mono:"Cascadia Mono",Consolas,"SF Mono",monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:1rem}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.85;font-feature-settings:"palt" 1;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+
+.shell{display:grid;grid-template-columns:280px minmax(0,1fr);max-width:1400px;margin:0 auto;gap:0;align-items:start}
+.toc{position:sticky;top:0;max-height:100vh;overflow-y:auto;padding:2rem 1.2rem 3rem;border-right:1px solid var(--line);background:var(--paper)}
+.toc .doc-kind{font-size:.7rem;letter-spacing:.14em;color:var(--accent);font-weight:700}
+.toc h2{font-size:1.05rem;margin:.3rem 0 1.2rem;line-height:1.4}
+.toc ol{list-style:none;margin:0;padding:0;counter-reset:sec}
+.toc > ol > li{counter-increment:sec}
+.toc > ol > li > a::before{content:counter(sec) ". ";color:var(--faint);font-variant-numeric:tabular-nums}
+.toc a{display:block;padding:.3rem .5rem;border-radius:6px;color:var(--muted);font-size:.83rem;line-height:1.5}
+.toc a:hover{background:var(--bg2);color:var(--ink-strong);text-decoration:none}
+.toc ol ol{margin:.1rem 0 .4rem .85rem;counter-reset:sub}
+.toc ol ol li{counter-increment:sub}
+.toc ol ol a{font-size:.78rem;padding:.18rem .5rem;color:var(--faint)}
+
+main{background:var(--paper);padding:2.6rem 3.2rem 6rem;min-width:0;border-left:1px solid var(--line)}
+.cover{border-bottom:2px solid var(--ink-strong);padding-bottom:1.6rem;margin-bottom:2.4rem}
+.cover .kind{display:inline-block;background:var(--ink-strong);color:#fff;font-size:.72rem;letter-spacing:.16em;padding:.2rem .7rem;border-radius:3px;font-weight:700}
+.cover h1{font-size:2rem;margin:.9rem 0 .4rem;letter-spacing:-.01em;line-height:1.35}
+.cover .sub{color:var(--muted);font-size:1rem;margin:0}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.1rem 1.6rem;margin-top:1.6rem;font-size:.84rem}
+.meta div{display:flex;gap:.7rem;padding:.22rem 0;border-bottom:1px dotted var(--line)}
+.meta dt{color:var(--faint);min-width:6.5em}
+.meta dd{margin:0;color:var(--ink)}
+
+h2{font-size:1.35rem;margin:3.2rem 0 1rem;padding:.55rem 0 .55rem .9rem;border-left:5px solid var(--accent);background:linear-gradient(90deg,var(--bg2),transparent);line-height:1.4}
+h2:first-of-type{margin-top:1.6rem}
+h3{font-size:1.06rem;margin:2.1rem 0 .7rem;padding-bottom:.3rem;border-bottom:1px solid var(--line)}
+h4{font-size:.95rem;margin:1.5rem 0 .5rem;color:var(--ink-strong)}
+p{margin:0 0 .95em}
+ul,ol{padding-left:1.5em;margin:0 0 1.1em}
+li{margin:.28em 0}
+code{font-family:var(--mono);font-size:.87em;background:var(--bg2);border:1px solid var(--line);border-radius:4px;padding:.08em .4em;color:#0b4a8f}
+pre{background:#0f141c;color:#e6edf5;border-radius:10px;padding:1rem 1.15rem;overflow-x:auto;font-family:var(--mono);font-size:.82rem;line-height:1.7;margin:1rem 0}
+pre code{background:none;border:0;color:inherit;padding:0;font-size:1em}
+pre .c{color:#7f96b0}
+pre .k{color:#79b8ff}
+pre .s{color:#9ae6b4}
+
+table{width:100%;border-collapse:collapse;font-size:.85rem;margin:1rem 0 1.4rem;background:var(--paper)}
+th,td{border:1px solid var(--line);padding:.5rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--bg2);font-weight:700;color:var(--ink-strong);white-space:nowrap}
+td.mono,th.mono{font-family:var(--mono);font-size:.8rem}
+tbody tr:nth-child(even){background:#fbfcfe}
+.tw{overflow-x:auto;margin:1rem 0 1.4rem}
+.tw table{margin:0}
+
+.note,.warn,.ok,.tip{border-radius:9px;padding:.85rem 1.1rem;margin:1.2rem 0;font-size:.9rem;border:1px solid}
+.note{background:var(--accent-soft);border-color:#bcd4fb}
+.warn{background:var(--amber-soft);border-color:#f3d3a0}
+.ok{background:var(--green-soft);border-color:#b8e2c8}
+.tip{background:var(--purple-soft);border-color:#d5c4fa}
+.note b,.warn b,.ok b,.tip b{display:block;margin-bottom:.25rem}
+.note>:last-child,.warn>:last-child,.ok>:last-child,.tip>:last-child{margin-bottom:0}
+
+.badge{display:inline-block;padding:.08em .55em;border-radius:99px;font-size:.74rem;font-weight:700;border:1px solid;white-space:nowrap}
+.b-pub{background:var(--green-soft);color:var(--green);border-color:#9fd8b4}
+.b-unl{background:var(--amber-soft);color:var(--amber);border-color:#eec48a}
+.b-mem{background:var(--accent-soft);color:var(--accent);border-color:#a9c7fa}
+.b-pri{background:var(--red-soft);color:var(--red);border-color:#efb3b3}
+.b-neutral{background:var(--bg2);color:var(--muted);border-color:var(--line-strong)}
+
+figure{margin:1.4rem 0 1.8rem}
+figure svg{display:block;width:100%;height:auto;background:var(--paper);border:1px solid var(--line);border-radius:10px}
+figcaption{font-size:.8rem;color:var(--faint);margin-top:.5rem;text-align:center}
+
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.1rem;margin:1.2rem 0}
+.card{border:1px solid var(--line);border-radius:10px;padding:1rem 1.15rem;background:var(--paper)}
+.card h4{margin-top:0}
+.card p:last-child{margin-bottom:0}
+
+.tree{font-family:var(--mono);font-size:.79rem;line-height:1.85;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:1rem 1.2rem;overflow-x:auto;white-space:pre;margin:1rem 0}
+.tree .cm{color:var(--faint)}
+
+footer.docfoot{margin-top:4rem;padding-top:1.2rem;border-top:1px solid var(--line);font-size:.78rem;color:var(--faint);display:flex;justify-content:space-between;flex-wrap:wrap;gap:.6rem}
+
+@media (max-width:980px){
+  .shell{grid-template-columns:1fr}
+  .toc{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--line)}
+  main{padding:1.6rem 1.2rem 3rem;border-left:0}
+}
+@media print{
+  body{background:#fff;font-size:10.5pt}
+  .shell{display:block;max-width:none}
+  .toc{display:none}
+  main{border:0;padding:0}
+  h2{break-after:avoid;page-break-after:avoid}
+  table,figure,pre,.note,.warn,.ok,.tip{break-inside:avoid;page-break-inside:avoid}
+  a{color:var(--ink);text-decoration:none}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<nav class="toc">
+  <div class="doc-kind">DESIGN DOCUMENT</div>
+  <h2>IT Knowledge Hub 設計書</h2>
+  <ol>
+    <li><a href="#s1">本書について</a></li>
+    <li><a href="#s2">システム概要</a>
+      <ol>
+        <li><a href="#s2-1">目的と位置づけ</a></li>
+        <li><a href="#s2-2">想定利用者</a></li>
+        <li><a href="#s2-3">機能一覧</a></li>
+      </ol>
+    </li>
+    <li><a href="#s3">技術構成</a>
+      <ol>
+        <li><a href="#s3-1">採用技術と選定理由</a></li>
+        <li><a href="#s3-2">ディレクトリ構成</a></li>
+        <li><a href="#s3-3">層の分け方</a></li>
+      </ol>
+    </li>
+    <li><a href="#s4">データベース設計</a>
+      <ol>
+        <li><a href="#s4-1">インスタンス構成</a></li>
+        <li><a href="#s4-2">ER 概観</a></li>
+        <li><a href="#s4-3">テーブル定義</a></li>
+      </ol>
+    </li>
+    <li><a href="#s5">公開範囲の設計</a>
+      <ol>
+        <li><a href="#s5-1">2 つの軸</a></li>
+        <li><a href="#s5-2">4 段階の定義</a></li>
+        <li><a href="#s5-3">判定の実装</a></li>
+        <li><a href="#s5-4">個人情報の切り分け</a></li>
+      </ol>
+    </li>
+    <li><a href="#s6">チケット設計</a>
+      <ol>
+        <li><a href="#s6-1">受付番号の採番</a></li>
+        <li><a href="#s6-2">照会キー</a></li>
+        <li><a href="#s6-3">状態遷移</a></li>
+        <li><a href="#s6-4">コメントと履歴</a></li>
+      </ol>
+    </li>
+    <li><a href="#s7">画面設計</a>
+      <ol>
+        <li><a href="#s7-1">公開側</a></li>
+        <li><a href="#s7-2">管理コンソール</a></li>
+        <li><a href="#s7-3">画面遷移</a></li>
+      </ol>
+    </li>
+    <li><a href="#s8">認証・認可</a></li>
+    <li><a href="#s9">セキュリティ設計</a></li>
+    <li><a href="#s10">共通処理</a></li>
+    <li><a href="#s11">テスト設計</a></li>
+    <li><a href="#s12">IaaS 配置設計</a></li>
+    <li><a href="#s13">制約と未実装事項</a></li>
+    <li><a href="#s14">付録</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<header class="cover">
+  <span class="kind">設計書</span>
+  <h1>IT Knowledge Hub<br />システム設計書</h1>
+  <p class="sub">IT 全般の情報共有と、お仕事依頼の受付を 1 つにまとめた Web サイト</p>
+  <div class="meta">
+    <div><dt>版数</dt><dd>1.0</dd></div>
+    <div><dt>作成日</dt><dd>2026-09-10</dd></div>
+    <div><dt>対象システム</dt><dd>it-knowledge-hub</dd></div>
+    <div><dt>実行形態</dt><dd>ローカル検証 / IaaS 公開想定</dd></div>
+    <div><dt>技術基盤</dt><dd>ASP.NET Core 10 / EF Core 10 / SQL Server</dd></div>
+    <div><dt>データベース</dt><dd>(localdb)\ItHub の ItHubDb</dd></div>
+  </div>
+</header>
+
+<!-- ============================================================ -->
+<h2 id="s1">1. 本書について</h2>
+
+<p>
+本書は <b>IT Knowledge Hub</b> の設計内容をまとめたものです。
+何をどう作ったか、なぜその形にしたかを、後から読み返して判断の材料にできる粒度で記述しています。
+</p>
+
+<h3>対象読者</h3>
+<ul>
+  <li>本システムを保守・改修する人（本人を含む）</li>
+  <li>IaaS へ配置する作業を行う人</li>
+  <li>公開範囲の扱いについて説明を求められたときの根拠資料が必要な人</li>
+</ul>
+
+<h3>本書の範囲</h3>
+<div class="tw">
+<table>
+  <thead><tr><th style="width:8em">区分</th><th>内容</th></tr></thead>
+  <tbody>
+    <tr><td>含む</td><td>機能設計、データ設計、公開範囲の設計、チケットの設計、画面設計、セキュリティ設計、テスト設計、IaaS 配置の設計方針</td></tr>
+    <tr><td>含まない</td><td>操作手順（別冊「操作手順書」を参照）、ネットワーク機器の設定、ドメイン取得の手続き</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3>関連ドキュメント</h3>
+<ul>
+  <li><code>docs/IT_Knowledge_Hub_操作手順書.html</code> — 利用者・管理者の操作手順</li>
+  <li><code>README.md</code> — 起動方法と構成の要約</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="s2">2. システム概要</h2>
+
+<h3 id="s2-1">2.1 目的と位置づけ</h3>
+<p>
+本システムは、次の 2 つを 1 つのサイトに統合したものです。
+</p>
+<div class="cols">
+  <div class="card">
+    <h4>① IT 情報共有プラットフォーム</h4>
+    <p>調査結果・構築記録・つまずいた点を記事として蓄積し、<b>読み手ごとに見せる範囲を変えて</b>公開する。</p>
+  </div>
+  <div class="card">
+    <h4>② お仕事依頼の受付窓口</h4>
+    <p>相談・見積・開発などの依頼を<b>チケットとして発行</b>し、受付から完了までのやり取りを 1 件に集約する。</p>
+  </div>
+</div>
+<p>
+この 2 つを分けずに 1 サイトへ載せているのは、「記事を読んだ人がそのまま相談に進める」導線を作るためです。
+記事の末尾と各所に依頼フォームへの導線を置いています。
+</p>
+
+<div class="note">
+  <b>設計上の主題</b>
+  本システムの中心的な関心事は <b>「公開してよい情報と、そうでない情報を、取り違えずに扱えること」</b>です。
+  依頼内容には取引先名・連絡先・予算が含まれ、記事にも社外に出せないものがあります。
+  この 1 点に対して、第 5 章の設計を置いています。
+</div>
+
+<h3 id="s2-2">2.2 想定利用者</h3>
+<div class="tw">
+<table>
+  <thead><tr><th style="width:9em">利用者</th><th style="width:8em">ログイン</th><th>できること</th></tr></thead>
+  <tbody>
+    <tr><td>訪問者（ゲスト）</td><td>不要</td><td>公開記事の閲覧、依頼チケットの発行、受付番号と照会キーによる進捗照会</td></tr>
+    <tr><td>メンバー</td><td>必要</td><td>上記に加え、登録者限定の記事・実績の閲覧</td></tr>
+    <tr><td>管理者</td><td>必要</td><td>すべての閲覧、チケット対応、記事の作成と公開範囲の設定、サイト設定、メンバー管理</td></tr>
+  </tbody>
+</table>
+</div>
+<p>
+メンバー登録はメールアドレスと表示名だけで完了する自己登録方式です（メール確認は行いません）。
+登録者限定コンテンツは「連絡先を残してくれた相手に、もう一歩踏み込んだ内容を出す」ための区分と位置づけています。
+</p>
+
+<h3 id="s2-3">2.3 機能一覧</h3>
+<div class="tw">
+<table>
+  <thead><tr><th style="width:10em">機能グループ</th><th>機能</th><th style="width:7em">利用者</th></tr></thead>
+  <tbody>
+    <tr><td rowspan="5">情報共有</td><td>記事一覧（キーワード検索・カテゴリ / タグ絞り込み・並び替え・ページ送り）</td><td>全員</td></tr>
+    <tr><td>記事本文表示（Markdown 描画・自動目次・関連記事・閲覧数）</td><td>全員</td></tr>
+    <tr><td>リンク限定記事の共有 URL 発行と失効</td><td>管理者</td></tr>
+    <tr><td>記事の作成・編集・削除、公開範囲と公開状態の設定</td><td>管理者</td></tr>
+    <tr><td>カテゴリ・タグの管理</td><td>管理者</td></tr>
+    <tr><td rowspan="6">依頼チケット</td><td>依頼フォームからのチケット発行（添付ファイル可）</td><td>全員</td></tr>
+    <tr><td>受付番号と照会キーによる進捗照会・追記</td><td>依頼者</td></tr>
+    <tr><td>状態変更（受付 → 完了）と履歴記録</td><td>管理者</td></tr>
+    <tr><td>返信と社内メモの投稿</td><td>管理者</td></tr>
+    <tr><td>担当者・優先度の設定、照会キーの再発行</td><td>管理者</td></tr>
+    <tr><td>実績としての公開範囲切替（公開用要約の入力）</td><td>管理者</td></tr>
+    <tr><td rowspan="4">サイト</td><td>提供メニュー・実績・スキルの管理</td><td>管理者</td></tr>
+    <tr><td>表示文言（見出し・リード文・連絡先など）の管理</td><td>管理者</td></tr>
+    <tr><td>メンバー一覧、ロール付与、有効化 / 無効化</td><td>管理者</td></tr>
+    <tr><td>操作履歴（監査ログ）の閲覧</td><td>管理者</td></tr>
+  </tbody>
+</table>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s3">3. 技術構成</h2>
+
+<h3 id="s3-1">3.1 採用技術と選定理由</h3>
+<div class="tw">
+<table>
+  <thead><tr><th style="width:12em">要素</th><th style="width:12em">採用</th><th>選定理由</th></tr></thead>
+  <tbody>
+    <tr><td>アプリケーション</td><td>ASP.NET Core 10 MVC</td><td>サーバー描画で完結させ、JavaScript の依存を最小化するため。管理画面と公開画面を 1 プロセスに収められる</td></tr>
+    <tr><td>データアクセス</td><td>Entity Framework Core 10</td><td>マイグレーションでスキーマを版管理でき、初回起動時の自動適用が容易</td></tr>
+    <tr><td>データベース</td><td>SQL Server（LocalDB → IaaS では Express / Standard）</td><td>接続文字列 1 行の差し替えで移行できる。DB 固有機能は使わない方針</td></tr>
+    <tr><td>認証</td><td>ASP.NET Core Identity（Cookie）</td><td>ロール管理・パスワードハッシュ・ロックアウトが標準で揃う</td></tr>
+    <tr><td>Markdown</td><td>Markdig 1.3</td><td>表・チェックリスト・見出し ID 自動付与に対応。信頼度で描画パイプラインを分けられる</td></tr>
+    <tr><td>CSS / JS</td><td>自前（外部 CDN なし）</td><td>閉じたネットワークや IaaS の初期状態でも表示が崩れないようにするため</td></tr>
+    <tr><td>テスト</td><td>xUnit + SQLite インメモリ + WebApplicationFactory</td><td>ロジックは高速な単体テストで、権限まわりは実際の HTTP 経由で確認する</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="warn">
+  <b>外部 CDN を使わない方針</b>
+  jQuery Validation などのクライアント検証スクリプトも同梱していません。
+  入力検証は<b>サーバー側のみ</b>で行い、エラーは再描画したフォームに表示します。
+  ネットワーク到達性に依存しない代わりに、入力エラー時に画面が再読み込みされる点は許容しています。
+</div>
+
+<h3 id="s3-2">3.2 ディレクトリ構成</h3>
+<div class="tree">it-knowledge-hub/
+├─ start.cmd / test.cmd / reset-db.cmd / stop-db.cmd   <span class="cm">起動・テスト・DB 再作成・DB 停止</span>
+├─ README.md
+├─ docs/                                               <span class="cm">設計書・操作手順書</span>
+├─ ItHub.slnx
+├─ src/ItHub.Web/
+│  ├─ Program.cs               <span class="cm">起動・DI 登録・ルーティング・レート制限</span>
+│  ├─ appsettings.json         <span class="cm">接続文字列 / 初期アカウント / 制限値</span>
+│  ├─ Models/                  <span class="cm">エンティティ・列挙体・日本語表示名</span>
+│  ├─ Data/
+│  │  ├─ AppDbContext.cs       <span class="cm">マッピング・索引・更新日時の自動設定</span>
+│  │  ├─ DbSeeder.cs           <span class="cm">マイグレーション適用と初期データ投入</span>
+│  │  └─ Migrations/
+│  ├─ Services/                <span class="cm">業務ロジック（第 5・6 章）</span>
+│  ├─ Controllers/             <span class="cm">公開側</span>
+│  ├─ Areas/Admin/             <span class="cm">管理コンソール（Controllers / Views / ViewModels）</span>
+│  ├─ Views/ ViewModels/
+│  ├─ wwwroot/css/site.css     <span class="cm">デザイン一式（ダーク / ライト両対応）</span>
+│  └─ App_Data/attachments/    <span class="cm">添付ファイル実体（Web 公開対象外）</span>
+└─ tests/ItHub.Tests/          <span class="cm">xUnit 110 件</span></div>
+
+<h3 id="s3-3">3.3 層の分け方</h3>
+<figure>
+<svg viewBox="0 0 900 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="レイヤー構成図">
+  <defs>
+    <marker id="ar" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path d="M0,0 L9,4.5 L0,9 z" fill="#5b6b81"/>
+    </marker>
+  </defs>
+  <rect x="20" y="20" width="860" height="56" rx="9" fill="#e8effd" stroke="#a9c7fa"/>
+  <text x="40" y="44" font-family="sans-serif" font-size="14" font-weight="700" fill="#0a1220">Views / Areas/Admin/Views</text>
+  <text x="40" y="63" font-family="sans-serif" font-size="12" fill="#5b6b81">Razor。表示のみ。公開範囲の判定は書かない</text>
+
+  <rect x="20" y="96" width="420" height="56" rx="9" fill="#f0f4f9" stroke="#c3cede"/>
+  <text x="40" y="120" font-family="sans-serif" font-size="14" font-weight="700" fill="#0a1220">Controllers（公開側）</text>
+  <text x="40" y="139" font-family="sans-serif" font-size="12" fill="#5b6b81">Home / Knowledge / Request / Track / Account</text>
+
+  <rect x="460" y="96" width="420" height="56" rx="9" fill="#f0f4f9" stroke="#c3cede"/>
+  <text x="480" y="120" font-family="sans-serif" font-size="14" font-weight="700" fill="#0a1220">Areas/Admin/Controllers</text>
+  <text x="480" y="139" font-family="sans-serif" font-size="12" fill="#5b6b81">AdminControllerBase で [Authorize(AdminOnly)] を一括付与</text>
+
+  <rect x="20" y="172" width="860" height="76" rx="9" fill="#e6f5ec" stroke="#9fd8b4"/>
+  <text x="40" y="196" font-family="sans-serif" font-size="14" font-weight="700" fill="#0a1220">Services</text>
+  <text x="40" y="215" font-family="sans-serif" font-size="12" fill="#5b6b81">VisibilityPolicy（公開範囲の唯一の判定場所）／ TicketService（採番・遷移）／ TokenGenerator</text>
+  <text x="40" y="233" font-family="sans-serif" font-size="12" fill="#5b6b81">MarkdownService ／ AttachmentStore ／ SiteSettingsService ／ AuditService ／ Slugger ／ Fmt</text>
+
+  <rect x="20" y="268" width="860" height="48" rx="9" fill="#f0e9fd" stroke="#d5c4fa"/>
+  <text x="40" y="290" font-family="sans-serif" font-size="14" font-weight="700" fill="#0a1220">Data（AppDbContext / Migrations）→ SQL Server</text>
+  <text x="40" y="307" font-family="sans-serif" font-size="12" fill="#5b6b81">(localdb)\ItHub の ItHubDb</text>
+
+  <line x1="450" y1="76" x2="450" y2="94" stroke="#5b6b81" stroke-width="1.5" marker-end="url(#ar)"/>
+  <line x1="230" y1="152" x2="230" y2="170" stroke="#5b6b81" stroke-width="1.5" marker-end="url(#ar)"/>
+  <line x1="670" y1="152" x2="670" y2="170" stroke="#5b6b81" stroke-width="1.5" marker-end="url(#ar)"/>
+  <line x1="450" y1="248" x2="450" y2="266" stroke="#5b6b81" stroke-width="1.5" marker-end="url(#ar)"/>
+</svg>
+<figcaption>図 3-1　レイヤー構成。判定ロジックは Services に集約し、Controllers と Views には置かない</figcaption>
+</figure>
+
+<!-- ============================================================ -->
+<h2 id="s4">4. データベース設計</h2>
+
+<h3 id="s4-1">4.1 インスタンス構成</h3>
+<p>
+本システムは<b>専用の SQL Server インスタンスを新規作成</b>して使用します。
+既存の <code>.\SQLEXPRESS</code> など他案件のインスタンスには相乗りしません。
+</p>
+<div class="tw">
+<table>
+  <thead><tr><th style="width:11em">項目</th><th>値</th></tr></thead>
+  <tbody>
+    <tr><td>インスタンス</td><td class="mono">(localdb)\ItHub</td></tr>
+    <tr><td>データベース</td><td class="mono">ItHubDb</td></tr>
+    <tr><td>テスト用 DB</td><td class="mono">ItHubDb_Test（統合テスト専用。本番データと分離）</td></tr>
+    <tr><td>接続文字列</td><td class="mono">Server=(localdb)\ItHub;Database=ItHubDb;Trusted_Connection=True;MultipleActiveResultSets=true;TrustServerCertificate=True</td></tr>
+    <tr><td>作成コマンド</td><td class="mono">sqllocaldb create ItHub -s</td></tr>
+  </tbody>
+</table>
+</div>
+<p>
+案件ごとにインスタンスを分けておくと、丸ごと停止する・破棄するといった操作が他案件に影響しません。
+スキーマは EF Core のマイグレーションで管理し、<b>初回起動時に自動適用</b>されます（<code>DbSeeder.InitializeAsync</code>）。
+</p>
+
+<div class="warn">
+  <b>接続の自動リトライを使っていない</b>
+  受付番号の採番で明示トランザクション（<code>BeginTransaction</code>）を使っているため、
+  <code>EnableRetryOnFailure()</code> は有効にしていません。両者は併用できず、
+  実行時に <code>The configured execution strategy does not support user-initiated transactions</code> で失敗します。
+  リトライを入れる場合は <code>CreateExecutionStrategy().ExecuteAsync(...)</code> でトランザクション全体を包み直す必要があります。
+</div>
+
+<h3 id="s4-2">4.2 ER 概観</h3>
+<figure>
+<svg viewBox="0 0 940 470" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ER 概観図">
+  <style>
+    .ent{fill:#ffffff;stroke:#c3cede;stroke-width:1.4}
+    .ent-h{fill:#e8effd}
+    .ent-h2{fill:#e6f5ec}
+    .ent-h3{fill:#f0e9fd}
+    .tt{font-family:sans-serif;font-size:12.5px;font-weight:700;fill:#0a1220}
+    .tf{font-family:monospace;font-size:10.5px;fill:#5b6b81}
+    .rel{stroke:#8494a8;stroke-width:1.3;fill:none}
+    .rl{font-family:sans-serif;font-size:10px;fill:#8494a8}
+  </style>
+
+  <!-- Articles -->
+  <rect class="ent" x="20" y="20" width="180" height="118" rx="7"/>
+  <rect class="ent-h" x="20" y="20" width="180" height="24" rx="7"/>
+  <rect class="ent-h" x="20" y="34" width="180" height="10"/>
+  <text class="tt" x="30" y="37">Articles</text>
+  <text class="tf" x="30" y="60">Id, Slug*, Title</text>
+  <text class="tf" x="30" y="76">Visibility, Status</text>
+  <text class="tf" x="30" y="92">ShareToken</text>
+  <text class="tf" x="30" y="108">CategoryId, AuthorId</text>
+  <text class="tf" x="30" y="124">PublishedAt, ViewCount</text>
+
+  <!-- Categories -->
+  <rect class="ent" x="250" y="20" width="150" height="66" rx="7"/>
+  <rect class="ent-h" x="250" y="20" width="150" height="24" rx="7"/>
+  <rect class="ent-h" x="250" y="34" width="150" height="10"/>
+  <text class="tt" x="260" y="37">Categories</text>
+  <text class="tf" x="260" y="60">Id, Name, Slug*</text>
+  <text class="tf" x="260" y="76">ColorHex, SortOrder</text>
+
+  <!-- Tags -->
+  <rect class="ent" x="250" y="104" width="150" height="50" rx="7"/>
+  <rect class="ent-h" x="250" y="104" width="150" height="24" rx="7"/>
+  <rect class="ent-h" x="250" y="118" width="150" height="10"/>
+  <text class="tt" x="260" y="121">Tags</text>
+  <text class="tf" x="260" y="144">Id, Name, Slug*</text>
+
+  <!-- ArticleTags -->
+  <rect class="ent" x="150" y="168" width="150" height="46" rx="7"/>
+  <rect class="ent-h" x="150" y="168" width="150" height="24" rx="7"/>
+  <rect class="ent-h" x="150" y="182" width="150" height="10"/>
+  <text class="tt" x="160" y="185">ArticleTags</text>
+  <text class="tf" x="160" y="207">ArticleId, TagId</text>
+
+  <!-- Tickets -->
+  <rect class="ent" x="480" y="20" width="200" height="152" rx="7"/>
+  <rect class="ent-h2" x="480" y="20" width="200" height="24" rx="7"/>
+  <rect class="ent-h2" x="480" y="34" width="200" height="10"/>
+  <text class="tt" x="490" y="37">Tickets</text>
+  <text class="tf" x="490" y="60">Id, TicketNo*</text>
+  <text class="tf" x="490" y="76">Title, Body, RequestType</text>
+  <text class="tf" x="490" y="92">Status, Priority</text>
+  <text class="tf" x="490" y="108">Requester{Name,Email,...}</text>
+  <text class="tf" x="490" y="124">AccessKeyHash</text>
+  <text class="tf" x="490" y="140">Visibility, PublicSummary</text>
+  <text class="tf" x="490" y="156">AssigneeId, OwnerUserId</text>
+
+  <!-- TicketComments -->
+  <rect class="ent" x="730" y="20" width="190" height="66" rx="7"/>
+  <rect class="ent-h2" x="730" y="20" width="190" height="24" rx="7"/>
+  <rect class="ent-h2" x="730" y="34" width="190" height="10"/>
+  <text class="tt" x="740" y="37">TicketComments</text>
+  <text class="tf" x="740" y="60">AuthorName, Body</text>
+  <text class="tf" x="740" y="76">IsStaff, IsInternal</text>
+
+  <!-- TicketEvents -->
+  <rect class="ent" x="730" y="102" width="190" height="66" rx="7"/>
+  <rect class="ent-h2" x="730" y="102" width="190" height="24" rx="7"/>
+  <rect class="ent-h2" x="730" y="116" width="190" height="10"/>
+  <text class="tt" x="740" y="119">TicketEvents</text>
+  <text class="tf" x="740" y="142">EventType, Description</text>
+  <text class="tf" x="740" y="158">IsVisibleToRequester</text>
+
+  <!-- TicketAttachments -->
+  <rect class="ent" x="730" y="184" width="190" height="66" rx="7"/>
+  <rect class="ent-h2" x="730" y="184" width="190" height="24" rx="7"/>
+  <rect class="ent-h2" x="730" y="198" width="190" height="10"/>
+  <text class="tt" x="740" y="201">TicketAttachments</text>
+  <text class="tf" x="740" y="224">FileName, StoredName</text>
+  <text class="tf" x="740" y="240">ContentType, Size</text>
+
+  <!-- TicketSequences -->
+  <rect class="ent" x="480" y="196" width="200" height="50" rx="7"/>
+  <rect class="ent-h2" x="480" y="196" width="200" height="24" rx="7"/>
+  <rect class="ent-h2" x="480" y="210" width="200" height="10"/>
+  <text class="tt" x="490" y="213">TicketSequences</text>
+  <text class="tf" x="490" y="236">YearMonth(PK), LastNumber</text>
+
+  <!-- AspNetUsers -->
+  <rect class="ent" x="250" y="290" width="200" height="82" rx="7"/>
+  <rect class="ent-h3" x="250" y="290" width="200" height="24" rx="7"/>
+  <rect class="ent-h3" x="250" y="304" width="200" height="10"/>
+  <text class="tt" x="260" y="307">AspNetUsers (AppUser)</text>
+  <text class="tf" x="260" y="330">Id, Email, PasswordHash</text>
+  <text class="tf" x="260" y="346">DisplayName, Company</text>
+  <text class="tf" x="260" y="362">IsActive, LastLoginAt</text>
+
+  <!-- Roles -->
+  <rect class="ent" x="20" y="290" width="180" height="66" rx="7"/>
+  <rect class="ent-h3" x="20" y="290" width="180" height="24" rx="7"/>
+  <rect class="ent-h3" x="20" y="304" width="180" height="10"/>
+  <text class="tt" x="30" y="307">AspNetRoles / UserRoles</text>
+  <text class="tf" x="30" y="330">Admin / Member</text>
+  <text class="tf" x="30" y="346">（Identity 標準表）</text>
+
+  <!-- Site tables -->
+  <rect class="ent" x="500" y="290" width="180" height="82" rx="7"/>
+  <rect class="ent-h" x="500" y="290" width="180" height="24" rx="7"/>
+  <rect class="ent-h" x="500" y="304" width="180" height="10"/>
+  <text class="tt" x="510" y="307">サイト表示用</text>
+  <text class="tf" x="510" y="330">ServiceOfferings</text>
+  <text class="tf" x="510" y="346">WorkItems (Visibility)</text>
+  <text class="tf" x="510" y="362">Skills, SiteSettings</text>
+
+  <rect class="ent" x="730" y="290" width="190" height="66" rx="7"/>
+  <rect class="ent-h" x="730" y="290" width="190" height="24" rx="7"/>
+  <rect class="ent-h" x="730" y="304" width="190" height="10"/>
+  <text class="tt" x="740" y="307">AuditLogs</text>
+  <text class="tf" x="740" y="330">Action, EntityType/Id</text>
+  <text class="tf" x="740" y="346">Detail, ActorName</text>
+
+  <!-- relations -->
+  <path class="rel" d="M200,60 L250,55"/><text class="rl" x="205" y="50">N:1</text>
+  <path class="rel" d="M110,138 L110,168"/><text class="rl" x="114" y="158">1:N</text>
+  <path class="rel" d="M300,190 L300,160 L250,140"/><text class="rl" x="304" y="176">N:1</text>
+  <path class="rel" d="M680,55 L730,50"/><text class="rl" x="686" y="45">1:N</text>
+  <path class="rel" d="M680,110 L730,128"/><text class="rl" x="686" y="108">1:N</text>
+  <path class="rel" d="M680,150 L710,150 L710,210 L730,210"/><text class="rl" x="686" y="146">1:N</text>
+  <path class="rel" d="M480,150 L440,150 L440,300 L450,300"/><text class="rl" x="392" y="230">Assignee / Owner</text>
+  <path class="rel" d="M110,138 L110,270 L250,300"/><text class="rl" x="114" y="266">Author</text>
+  <path class="rel" d="M250,330 L200,325"/>
+</svg>
+<figcaption>図 4-1　ER 概観（* は一意制約）。Identity 標準表は一部のみ記載</figcaption>
+</figure>
+
+<h3 id="s4-3">4.3 テーブル定義</h3>
+
+<h4>Articles（ナレッジ記事）</h4>
+<div class="tw">
+<table>
+  <thead><tr><th class="mono" style="width:11em">列</th><th style="width:9em">型</th><th>説明</th></tr></thead>
+  <tbody>
+    <tr><td class="mono">Id</td><td>int, PK</td><td>ID</td></tr>
+    <tr><td class="mono">Title</td><td>nvarchar(160)</td><td>タイトル</td></tr>
+    <tr><td class="mono">Slug</td><td>nvarchar(160), UQ</td><td>URL に使う識別子。<code>/knowledge/{Slug}</code></td></tr>
+    <tr><td class="mono">Summary</td><td>nvarchar(400), null</td><td>一覧カードと検索結果に出す要約。未入力なら本文の冒頭を使う</td></tr>
+    <tr><td class="mono">Body</td><td>nvarchar(max)</td><td>Markdown 原文</td></tr>
+    <tr><td class="mono">Visibility</td><td>int</td><td>公開範囲（0 公開 / 1 リンク限定 / 2 登録者限定 / 3 非公開）</td></tr>
+    <tr><td class="mono">Status</td><td>int</td><td>公開状態（0 下書き / 1 公開中 / 2 アーカイブ）</td></tr>
+    <tr><td class="mono">ShareToken</td><td>nvarchar(64)</td><td>リンク限定の共有トークン。<code>/s/{ShareToken}</code>。再発行で失効</td></tr>
+    <tr><td class="mono">CategoryId</td><td>int, null, FK</td><td>カテゴリ。削除時は SET NULL（記事は残り未分類になる）</td></tr>
+    <tr><td class="mono">AuthorId</td><td>nvarchar(450), null, FK</td><td>執筆者</td></tr>
+    <tr><td class="mono">CreatedAt / UpdatedAt</td><td>datetime2</td><td>UTC。UpdatedAt は SaveChanges で自動更新</td></tr>
+    <tr><td class="mono">PublishedAt</td><td>datetime2, null</td><td>初めて公開中にした日時（再編集では動かさない）</td></tr>
+    <tr><td class="mono">ViewCount</td><td>int</td><td>閲覧数。本文表示時に直接 UPDATE で加算（UpdatedAt を動かさないため）</td></tr>
+    <tr><td class="mono">IsPinned</td><td>bit</td><td>一覧の先頭に固定</td></tr>
+  </tbody>
+</table>
+</div>
+<p>索引：<code>Slug</code>(一意)、<code>ShareToken</code>、<code>(Status, Visibility, PublishedAt)</code>（一覧クエリ用）。</p>
+
+<h4>Tickets（依頼チケット）</h4>
+<div class="tw">
+<table>
+  <thead><tr><th class="mono" style="width:12em">列</th><th style="width:9em">型</th><th>説明</th></tr></thead>
+  <tbody>
+    <tr><td class="mono">Id</td><td>int, PK</td><td>ID</td></tr>
+    <tr><td class="mono">TicketNo</td><td>nvarchar(20), UQ</td><td>受付番号。<code>REQ-yyyyMM-0001</code></td></tr>
+    <tr><td class="mono">Title / Body</td><td>nvarchar</td><td>件名・相談内容</td></tr>
+    <tr><td class="mono">RequestType</td><td>int</td><td>0 相談 / 1 見積 / 2 開発 / 3 調査 / 4 研修 / 9 その他</td></tr>
+    <tr><td class="mono">Status</td><td>int</td><td>0 受付 / 1 内容確認中 / 2 対応中 / 3 返信待ち / 4 完了 / 5 クローズ / 6 お断り</td></tr>
+    <tr><td class="mono">Priority</td><td>int</td><td>0 低 / 1 中 / 2 高 / 3 緊急</td></tr>
+    <tr><td class="mono">RequesterName / Email / Company / Phone</td><td>nvarchar</td><td><b>個人情報</b>。公開側には一切出力しない</td></tr>
+    <tr><td class="mono">BudgetNote / DesiredDate</td><td>nvarchar(60) / datetime2</td><td>予算の目安・希望期日</td></tr>
+    <tr><td class="mono">AccessKeyHash</td><td>nvarchar(64)</td><td>照会キーの SHA-256（16 進小文字）。平文は保存しない</td></tr>
+    <tr><td class="mono">OwnerUserId</td><td>nvarchar(450), null, FK</td><td>ログイン中に発行された場合の紐づけ先</td></tr>
+    <tr><td class="mono">AssigneeId</td><td>nvarchar(450), null, FK</td><td>担当者（管理者）</td></tr>
+    <tr><td class="mono">Visibility</td><td>int</td><td>公開範囲。<b>発行時は必ず 3（非公開）</b></td></tr>
+    <tr><td class="mono">PublicSummary</td><td>nvarchar(600), null</td><td>公開用の要約。非公開以外にするとき必須</td></tr>
+    <tr><td class="mono">CreatedAt / UpdatedAt / ClosedAt</td><td>datetime2</td><td>UTC</td></tr>
+    <tr><td class="mono">SourceIp</td><td>nvarchar(64), null</td><td>発行元 IP。不正投稿の追跡用。公開側には出さない</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="warn">
+  <b>外部キーの削除規則</b>
+  <code>Tickets</code> から <code>AspNetUsers</code> へ <code>AssigneeId</code> と <code>OwnerUserId</code> の
+  2 本の外部キーがあります。両方を SET NULL にすると SQL Server が
+  <i>「複数のカスケード パスが発生する可能性がある」</i>として作成を拒否するため、
+  <b>どちらも NO ACTION</b> にしています。
+  利用者は削除せず<b>無効化して運用する</b>前提です。
+</div>
+
+<h4>その他のテーブル</h4>
+<div class="tw">
+<table>
+  <thead><tr><th class="mono" style="width:12em">テーブル</th><th>役割</th><th style="width:20em">主な列</th></tr></thead>
+  <tbody>
+    <tr><td class="mono">Categories</td><td>記事のカテゴリ（1 記事 1 つ）</td><td class="mono">Name, Slug(UQ), ColorHex, SortOrder</td></tr>
+    <tr><td class="mono">Tags / ArticleTags</td><td>記事のタグ（多対多）</td><td class="mono">Name, Slug(UQ) / ArticleId+TagId(PK)</td></tr>
+    <tr><td class="mono">TicketComments</td><td>やり取り。<code>IsInternal</code> は社内メモ</td><td class="mono">AuthorName, Body, IsStaff, IsInternal</td></tr>
+    <tr><td class="mono">TicketEvents</td><td>状態変更などの履歴</td><td class="mono">EventType, Description, IsVisibleToRequester</td></tr>
+    <tr><td class="mono">TicketAttachments</td><td>添付ファイルのメタ情報（実体は App_Data）</td><td class="mono">FileName, StoredName, ContentType, Size</td></tr>
+    <tr><td class="mono">TicketSequences</td><td>受付番号の月次カウンタ</td><td class="mono">YearMonth(PK), LastNumber</td></tr>
+    <tr><td class="mono">ServiceOfferings</td><td>提供メニュー</td><td class="mono">Title, Description, PriceNote, LeadTimeNote, IsActive</td></tr>
+    <tr><td class="mono">WorkItems</td><td>実績。1 件ずつ公開範囲を持つ</td><td class="mono">Title, ClientLabel, Summary, Technologies, Visibility</td></tr>
+    <tr><td class="mono">Skills</td><td>プロフィールのスキル</td><td class="mono">Category, Name, Level(1-5), Note</td></tr>
+    <tr><td class="mono">SiteSettings</td><td>表示文言（キー / 値）</td><td class="mono">Key(PK), Value, Description</td></tr>
+    <tr><td class="mono">AuditLogs</td><td>公開範囲変更・権限操作の記録</td><td class="mono">ActorName, Action, EntityType, EntityId, Detail</td></tr>
+  </tbody>
+</table>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s5">5. 公開範囲の設計</h2>
+
+<h3 id="s5-1">5.1 2 つの軸</h3>
+<p>
+「誰に見せるか（<b>公開範囲 / Visibility</b>）」と「公開できる状態か（<b>公開状態 / Status</b>）」を、
+1 つの値にまとめず<b>別の列</b>で持っています。
+</p>
+<div class="cols">
+  <div class="card">
+    <h4>公開範囲（Visibility）</h4>
+    <p>誰に見せるかの区分。<span class="badge b-pub">公開</span> <span class="badge b-unl">リンク限定</span> <span class="badge b-mem">登録者限定</span> <span class="badge b-pri">非公開</span></p>
+  </div>
+  <div class="card">
+    <h4>公開状態（Status）</h4>
+    <p>出せる状態かどうか。<span class="badge b-neutral">下書き</span> <span class="badge b-neutral">公開中</span> <span class="badge b-neutral">アーカイブ</span></p>
+  </div>
+</div>
+<p>
+分けている理由は、<b>「公開範囲は『公開』にするつもりだが、まだ書きかけ」という状態が実務で普通に発生する</b>ためです。
+1 つの列にまとめると「公開予定の下書き」を表現できず、公開直前に慌てて設定を変えることになります。
+<b>公開状態が「公開中」でない記事は、公開範囲が何であっても表示されません。</b>
+</p>
+
+<h3 id="s5-2">5.2 4 段階の定義</h3>
+<div class="tw">
+<table>
+  <thead>
+    <tr><th style="width:9em">公開範囲</th><th style="width:14em">見える人</th><th style="width:7em">一覧・検索</th><th>用途</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><span class="badge b-pub">公開</span></td>
+      <td>誰でも</td><td>載る</td>
+      <td>社外に出して問題のない調査結果や技術メモ。集客の中心</td>
+    </tr>
+    <tr>
+      <td><span class="badge b-unl">リンク限定</span></td>
+      <td>共有 URL <code>/s/{token}</code> を知る人</td><td><b>載らない</b></td>
+      <td>特定の相手にだけ送る手順書・見積の補足。検索には出したくないもの</td>
+    </tr>
+    <tr>
+      <td><span class="badge b-mem">登録者限定</span></td>
+      <td>ログイン済みメンバー</td><td>載る（本文は要ログイン）</td>
+      <td>もう一歩踏み込んだ内容。連絡先を残してくれた相手向け</td>
+    </tr>
+    <tr>
+      <td><span class="badge b-pri">非公開</span></td>
+      <td>管理者のみ</td><td>載らない</td>
+      <td>下書き、社内メモ、公開判断が済んでいないもの</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<h4>閲覧可否のマトリクス</h4>
+<div class="tw">
+<table>
+  <thead>
+    <tr><th rowspan="2" style="width:9em">公開範囲</th><th colspan="2">一覧に出るか</th><th colspan="3">直接開けるか</th></tr>
+    <tr><th style="width:6em">未ログイン</th><th style="width:6em">メンバー</th><th style="width:7em">未ログイン</th><th style="width:6em">メンバー</th><th style="width:6em">管理者</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><span class="badge b-pub">公開</span></td><td>○</td><td>○</td><td>○</td><td>○</td><td>○</td></tr>
+    <tr><td><span class="badge b-unl">リンク限定</span></td><td>×</td><td>×</td><td>共有 URL のみ ○</td><td>共有 URL のみ ○</td><td>○</td></tr>
+    <tr><td><span class="badge b-mem">登録者限定</span></td><td>×</td><td>○</td><td>×（案内画面）</td><td>○</td><td>○</td></tr>
+    <tr><td><span class="badge b-pri">非公開</span></td><td>×</td><td>×</td><td>×</td><td>×</td><td>○</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="note">
+  <b>権限外は 403 ではなく 404 を返す</b>
+  非公開記事の URL に到達しても「権限がありません」とは返さず、<b>404（存在しない）</b>を返します。
+  403 を返すと「そこに何かがある」ことを教えてしまうためです。
+  登録者限定だけは例外で、ログインすれば読めることを伝える案内画面を出します（タイトルと要約のみ表示）。
+</div>
+
+<h3 id="s5-3">5.3 判定の実装</h3>
+<p>
+公開範囲の判定は <code>Services/VisibilityPolicy.cs</code> に集約し、<b>ここ以外には書きません</b>。
+コントローラーやビューに <code>if</code> を散らすと、後から 1 か所だけ直し忘れて情報が漏れます。
+</p>
+
+<h4>メソッドは 2 つだけ</h4>
+<div class="tw">
+<table>
+  <thead><tr><th style="width:16em">メソッド</th><th>役割</th></tr></thead>
+  <tbody>
+    <tr><td class="mono">ListVisibleTo(viewer)</td><td><b>一覧・検索に出してよいもの</b>へ <code>IQueryable</code> を絞り込む拡張メソッド。SQL 側で絞るため、そもそも取得されない</td></tr>
+    <tr><td class="mono">CanView(article, viewer, shareToken)</td><td><b>1 件を直接開いてよいか</b>を判定する。共有トークンはここでのみ効く</td></tr>
+  </tbody>
+</table>
+</div>
+
+<pre><code><span class="c">// 一覧用：閲覧者に応じて SQL の WHERE を切り替える</span>
+<span class="k">public static</span> IQueryable&lt;Article&gt; ListVisibleTo(<span class="k">this</span> IQueryable&lt;Article&gt; q, ViewerContext v)
+{
+    <span class="k">if</span> (v.IsAdmin) <span class="k">return</span> q;
+    <span class="k">if</span> (v.IsMember)
+        <span class="k">return</span> q.Where(a =&gt; a.Status == ContentStatus.Published
+            &amp;&amp; (a.Visibility == Visibility.Public || a.Visibility == Visibility.Members));
+    <span class="k">return</span> q.Where(a =&gt; a.Status == ContentStatus.Published &amp;&amp; a.Visibility == Visibility.Public);
+}
+
+<span class="c">// 単体用：リンク限定のときだけ共有トークンを見る</span>
+<span class="k">public static bool</span> CanView(Article a, ViewerContext v, <span class="k">string</span>? shareToken = <span class="k">null</span>)
+{
+    <span class="k">if</span> (v.IsAdmin) <span class="k">return true</span>;
+    <span class="k">if</span> (a.Status != ContentStatus.Published) <span class="k">return false</span>;
+
+    <span class="k">return</span> a.Visibility <span class="k">switch</span>
+    {
+        Visibility.Public   =&gt; <span class="k">true</span>,
+        Visibility.Members  =&gt; v.IsMember,
+        Visibility.Unlisted =&gt; !<span class="k">string</span>.IsNullOrEmpty(shareToken)
+                               &amp;&amp; FixedTimeEquals(a.ShareToken, shareToken),
+        Visibility.Private  =&gt; <span class="k">false</span>,
+        _ =&gt; <span class="k">false</span>,
+    };
+}</code></pre>
+
+<h4>閲覧者の表現</h4>
+<p>
+<code>ViewerContext</code> は「未ログイン / メンバー / 管理者」を 1 つの値にまとめた読み取り専用の型です。
+コントローラーの基底クラスで <code>ClaimsPrincipal</code> から 1 回だけ組み立て、以降はこれを渡して回します。
+</p>
+<pre><code><span class="k">public sealed record</span> ViewerContext(<span class="k">bool</span> IsAuthenticated, <span class="k">bool</span> IsAdmin, <span class="k">string</span>? UserId, <span class="k">string</span>? DisplayName)
+{
+    <span class="k">public static readonly</span> ViewerContext Anonymous = <span class="k">new</span>(<span class="k">false</span>, <span class="k">false</span>, <span class="k">null</span>, <span class="k">null</span>);
+    <span class="k">public bool</span> IsMember =&gt; IsAuthenticated;
+}</code></pre>
+
+<h4>共有トークンの扱い</h4>
+<ul>
+  <li>記事作成時に 32 文字のトークンを自動生成し、<code>/s/{token}</code> でアクセスできる</li>
+  <li>比較は <code>CryptographicOperations.FixedTimeEquals</code> による固定時間比較（応答時間から値を推測されないため）</li>
+  <li>管理画面から<b>再発行</b>でき、再発行すると以前の URL は開けなくなる</li>
+  <li>公開範囲が「リンク限定」でない記事は、正しいトークンを添えても開けない</li>
+</ul>
+
+<h3 id="s5-4">5.4 個人情報の切り分け</h3>
+<p>
+依頼チケットには依頼者名・メール・電話・会社名・予算・送信元 IP が含まれます。
+これらは<b>公開範囲の設定にかかわらず、公開側の画面に一切出力しません</b>。
+</p>
+<figure>
+<svg viewBox="0 0 880 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="チケットの公開範囲と出力先">
+  <rect x="20" y="20" width="330" height="210" rx="10" fill="#fdeaea" stroke="#efb3b3"/>
+  <text x="40" y="48" font-family="sans-serif" font-size="14" font-weight="700" fill="#c62828">Tickets（既定：非公開）</text>
+  <text x="40" y="76" font-family="monospace" font-size="11.5" fill="#5b6b81">RequesterName / RequesterEmail</text>
+  <text x="40" y="96" font-family="monospace" font-size="11.5" fill="#5b6b81">RequesterCompany / RequesterPhone</text>
+  <text x="40" y="116" font-family="monospace" font-size="11.5" fill="#5b6b81">Body（依頼本文そのもの）</text>
+  <text x="40" y="136" font-family="monospace" font-size="11.5" fill="#5b6b81">BudgetNote / SourceIp</text>
+  <text x="40" y="156" font-family="monospace" font-size="11.5" fill="#5b6b81">Attachments / 社内メモ</text>
+  <text x="40" y="188" font-family="sans-serif" font-size="12" font-weight="700" fill="#c62828">→ 管理コンソールのみ</text>
+  <text x="40" y="208" font-family="sans-serif" font-size="11.5" fill="#5b6b81">依頼者は照会キーで自分の分だけ</text>
+
+  <path d="M360,125 L430,125" stroke="#5b6b81" stroke-width="1.6" marker-end="url(#ar2)"/>
+  <defs><marker id="ar2" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#5b6b81"/></marker></defs>
+  <text x="366" y="116" font-family="sans-serif" font-size="11" fill="#5b6b81">管理者が</text>
+  <text x="366" y="146" font-family="sans-serif" font-size="11" fill="#5b6b81">手で要約を書く</text>
+
+  <rect x="440" y="20" width="420" height="210" rx="10" fill="#e6f5ec" stroke="#9fd8b4"/>
+  <text x="460" y="48" font-family="sans-serif" font-size="14" font-weight="700" fill="#0f9d58">公開側に出るのは PublicSummary だけ</text>
+  <text x="460" y="78" font-family="monospace" font-size="11.5" fill="#5b6b81">TicketNo（受付番号）</text>
+  <text x="460" y="98" font-family="monospace" font-size="11.5" fill="#5b6b81">RequestType（種別）</text>
+  <text x="460" y="118" font-family="monospace" font-size="11.5" fill="#5b6b81">Status（状態）</text>
+  <text x="460" y="138" font-family="monospace" font-size="11.5" fill="#5b6b81">CreatedAt（受付日）</text>
+  <text x="460" y="158" font-family="monospace" font-size="11.5" fill="#5b6b81">PublicSummary（公開用の要約）</text>
+  <text x="460" y="190" font-family="sans-serif" font-size="12" font-weight="700" fill="#0f9d58">→ 依頼本文が自動転記されることはない</text>
+  <text x="460" y="210" font-family="sans-serif" font-size="11.5" fill="#5b6b81">公開に上げるとき、要約の入力は必須</text>
+</svg>
+<figcaption>図 5-1　依頼チケットの公開。要約は自動生成せず、管理者が明示的に書く</figcaption>
+</figure>
+<p>
+要約を自動生成しないのは、<b>本文の一部を機械的に切り出すと固有名詞が混入するため</b>です。
+公開に切り替える操作では、要約が空だとサーバー側で拒否します（<code>TicketService.ChangeVisibilityAsync</code>）。
+公開範囲の変更は監査ログに残ります。
+</p>
+
+<!-- ============================================================ -->
+<h2 id="s6">6. チケット設計</h2>
+
+<h3 id="s6-1">6.1 受付番号の採番</h3>
+<p>
+形式は <code>REQ-yyyyMM-0001</code>。<b>月ごとに 1 から振り直します</b>。
+<code>COUNT(*) + 1</code> で作ると、同時に 2 件届いたときに同じ番号が出るため、
+専用のカウンタ表を<b>直列化（Serializable）したトランザクション</b>で更新します。
+</p>
+<pre><code><span class="k">await using var</span> tx = <span class="k">await</span> db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
+<span class="k">var</span> seq = <span class="k">await</span> db.TicketSequences.FirstOrDefaultAsync(s =&gt; s.YearMonth == ym, ct);
+<span class="k">if</span> (seq <span class="k">is null</span>) { seq = <span class="k">new</span> TicketSequence { YearMonth = ym, LastNumber = 0 }; db.TicketSequences.Add(seq); }
+seq.LastNumber++;
+<span class="k">await</span> db.SaveChangesAsync(ct);
+<span class="k">await</span> tx.CommitAsync(ct);
+
+<span class="k">return</span> $<span class="s">"REQ-{ym}-{seq.LastNumber:D4}"</span>;</code></pre>
+
+<h3 id="s6-2">6.2 照会キー</h3>
+<p>
+依頼者はログインせずに進捗を確認します。その認証手段が<b>受付番号 + 照会キー</b>です。
+</p>
+<div class="tw">
+<table>
+  <thead><tr><th style="width:11em">項目</th><th>設計</th></tr></thead>
+  <tbody>
+    <tr><td>形式</td><td><code>XXXX-XXXX-XXXX-XXXX</code>（英数字 16 文字を 4 桁ずつ区切り）</td></tr>
+    <tr><td>文字集合</td><td><code>23456789ABCDEFGHJKMNPQRSTUVWXYZ</code>（31 文字）。<b>0 / O / 1 / I / L を除外</b>し、電話や紙で伝えても取り違えないようにした</td></tr>
+    <tr><td>生成</td><td><code>RandomNumberGenerator.Fill</code> による暗号論的乱数</td></tr>
+    <tr><td>保存</td><td><b>SHA-256 ハッシュのみ</b>（16 進小文字 64 文字）。平文は保存せず、発行直後の完了画面に一度だけ表示する</td></tr>
+    <tr><td>照合</td><td>入力から英数字以外を除去し大文字化してからハッシュ化。<b>大文字小文字とハイフンの違いを吸収</b>する</td></tr>
+    <tr><td>比較</td><td>固定時間比較</td></tr>
+    <tr><td>紛失時</td><td>管理画面から再発行。以前のキーは即時無効</td></tr>
+    <tr><td>照会失敗時</td><td>「番号とキーのどちらが違うか」は伝えない（受付番号の総当たりを避けるため）</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="tip">
+  <b>ハッシュ保存にしている理由</b>
+  管理者がキーの平文を見られると、「管理者なら誰の依頼でも本人になりすまして照会できる」状態になります。
+  ハッシュのみの保存であれば、管理者にできるのは<b>再発行して依頼者に伝え直すこと</b>だけです。
+  この性質は依頼フォームと個人情報ページにも明記しています。
+</div>
+
+<h3 id="s6-3">6.3 状態遷移</h3>
+<figure>
+<svg viewBox="0 0 900 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="チケット状態遷移図">
+  <defs>
+    <marker id="ar3" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#5b6b81"/></marker>
+    <marker id="ar3r" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#c62828"/></marker>
+  </defs>
+  <style>
+    .st{fill:#e8effd;stroke:#a9c7fa;stroke-width:1.5}
+    .st2{fill:#e6f5ec;stroke:#9fd8b4;stroke-width:1.5}
+    .st3{fill:#fdeaea;stroke:#efb3b3;stroke-width:1.5}
+    .stt{font-family:sans-serif;font-size:12.5px;font-weight:700;fill:#0a1220;text-anchor:middle}
+    .ln{stroke:#5b6b81;stroke-width:1.5;fill:none}
+    .lnr{stroke:#c62828;stroke-width:1.3;fill:none;stroke-dasharray:4 3}
+  </style>
+
+  <rect class="st" x="20" y="110" width="110" height="46" rx="23"/><text class="stt" x="75" y="139">受付</text>
+  <rect class="st" x="180" y="110" width="120" height="46" rx="23"/><text class="stt" x="240" y="139">内容確認中</text>
+  <rect class="st" x="350" y="110" width="110" height="46" rx="23"/><text class="stt" x="405" y="139">対応中</text>
+  <rect class="st" x="350" y="20" width="110" height="46" rx="23"/><text class="stt" x="405" y="49">返信待ち</text>
+  <rect class="st2" x="520" y="110" width="110" height="46" rx="23"/><text class="stt" x="575" y="139">完了</text>
+  <rect class="st2" x="680" y="110" width="110" height="46" rx="23"/><text class="stt" x="735" y="139">クローズ</text>
+  <rect class="st3" x="350" y="230" width="110" height="46" rx="23"/><text class="stt" x="405" y="259">お断り</text>
+
+  <path class="ln" d="M130,133 L178,133" marker-end="url(#ar3)"/>
+  <path class="ln" d="M300,133 L348,133" marker-end="url(#ar3)"/>
+  <path class="ln" d="M460,133 L518,133" marker-end="url(#ar3)"/>
+  <path class="ln" d="M630,133 L678,133" marker-end="url(#ar3)"/>
+  <path class="ln" d="M390,110 L390,68" marker-end="url(#ar3)"/>
+  <path class="ln" d="M420,68 L420,110" marker-end="url(#ar3)"/>
+  <path class="ln" d="M460,43 L490,43 L490,120 L518,126" marker-end="url(#ar3)"/>
+  <path class="ln" d="M575,156 L575,190 L440,190 L420,158" marker-end="url(#ar3)"/>
+  <path class="ln" d="M735,156 L735,205 L430,205 L412,158" marker-end="url(#ar3)"/>
+
+  <path class="lnr" d="M75,156 L75,253 L348,253" marker-end="url(#ar3r)"/>
+  <path class="lnr" d="M240,156 L240,240 L348,246" marker-end="url(#ar3r)"/>
+  <path class="lnr" d="M405,156 L405,228" marker-end="url(#ar3r)"/>
+  <path class="lnr" d="M360,230 L340,215 L340,165 L352,152" marker-end="url(#ar3r)"/>
+
+  <text x="640" y="182" font-family="sans-serif" font-size="10.5" fill="#5b6b81">完了・クローズからは対応中へ戻せる</text>
+  <text x="470" y="268" font-family="sans-serif" font-size="10.5" fill="#c62828">お断り ⇄ 内容確認中</text>
+</svg>
+<figcaption>図 6-1　状態遷移。許可された組み合わせのみサーバー側で受け付ける</figcaption>
+</figure>
+
+<p>
+遷移の定義は <code>TicketService.AllowedTransitions</code> の 1 か所にあり、
+<b>管理画面のプルダウンの選択肢と、サーバー側の検証が同じ定義を参照します</b>。
+画面を経由しない不正な POST も弾かれます。
+</p>
+<div class="tw">
+<table>
+  <thead><tr><th style="width:10em">現在の状態</th><th>変更できる先</th></tr></thead>
+  <tbody>
+    <tr><td>受付</td><td>内容確認中 / 対応中 / お断り</td></tr>
+    <tr><td>内容確認中</td><td>対応中 / 返信待ち / お断り</td></tr>
+    <tr><td>対応中</td><td>返信待ち / 完了 / お断り</td></tr>
+    <tr><td>返信待ち</td><td>対応中 / 完了 / お断り</td></tr>
+    <tr><td>完了</td><td>クローズ / 対応中</td></tr>
+    <tr><td>クローズ</td><td>対応中</td></tr>
+    <tr><td>お断り</td><td>内容確認中</td></tr>
+  </tbody>
+</table>
+</div>
+<p>
+完了・クローズ・お断りへ遷移した時点で <code>ClosedAt</code> を記録し、対応中へ戻すと解除します。
+すべての変更は <code>TicketEvents</code> に履歴として残り、依頼者の照会画面にも表示されます。
+</p>
+
+<h3 id="s6-4">6.4 コメントと履歴</h3>
+<div class="tw">
+<table>
+  <thead><tr><th style="width:11em">種別</th><th style="width:8em">依頼者に見えるか</th><th>用途</th></tr></thead>
+  <tbody>
+    <tr><td>依頼者の追記</td><td>○</td><td>照会画面から送信。補足や質問</td></tr>
+    <tr><td>担当者の返信<br /><span class="mono">IsStaff=true, IsInternal=false</span></td><td>○</td><td>依頼者への回答</td></tr>
+    <tr><td>社内メモ<br /><span class="mono">IsInternal=true</span></td><td><b>×</b></td><td>工数の目安、確認事項、判断の記録</td></tr>
+    <tr><td>状態変更の履歴<br /><span class="mono">EventType="status"</span></td><td>○</td><td>進捗の可視化</td></tr>
+    <tr><td>公開範囲の変更履歴<br /><span class="mono">EventType="visibility"</span></td><td><b>×</b></td><td>内部の判断記録</td></tr>
+  </tbody>
+</table>
+</div>
+<p>
+依頼者向けの照会画面では <code>IsInternal == false</code> のコメントと
+<code>IsVisibleToRequester == true</code> の履歴だけを抽出して描画します（<code>TrackController.Build</code>）。
+</p>
+
+<!-- ============================================================ -->
+<h2 id="s7">7. 画面設計</h2>
+
+<h3 id="s7-1">7.1 公開側</h3>
+<div class="tw">
+<table>
+  <thead><tr><th class="mono" style="width:16em">URL</th><th style="width:11em">画面</th><th>主な内容</th></tr></thead>
+  <tbody>
+    <tr><td class="mono">/</td><td>トップ</td><td>ヒーロー、提供メニュー、依頼の流れ 3 ステップ、最新ナレッジ、実績、CTA</td></tr>
+    <tr><td class="mono">/knowledge</td><td>ナレッジ一覧</td><td>キーワード検索、カテゴリ / タグ絞り込み、並び替え（新しい順 / よく読まれた順 / 古い順）、ページ送り（9 件）</td></tr>
+    <tr><td class="mono">/knowledge/{slug}</td><td>記事本文</td><td>Markdown 描画、目次、タグ、関連記事、相談導線。管理者には共有 URL と編集リンク</td></tr>
+    <tr><td class="mono">/s/{token}</td><td>共有リンク</td><td>リンク限定記事の閲覧。注意書きを表示</td></tr>
+    <tr><td class="mono">/home/works</td><td>実績</td><td>実績カードと、公開に同意を得た依頼の記録</td></tr>
+    <tr><td class="mono">/home/about</td><td>プロフィール</td><td>できること、仕事の進め方、スキル、連絡先</td></tr>
+    <tr><td class="mono">/request</td><td>依頼フォーム</td><td>種別選択、件名、相談内容、連絡先、予算、期日、添付、同意チェック</td></tr>
+    <tr><td class="mono">/request/complete</td><td>受付完了</td><td><b>受付番号と照会キーを一度だけ表示</b>。コピーボタン付き</td></tr>
+    <tr><td class="mono">/track</td><td>照会入力</td><td>受付番号 + 照会キー</td></tr>
+    <tr><td class="mono">/track（POST）</td><td>照会結果</td><td>進捗バー、依頼内容、やり取り、履歴、追記フォーム</td></tr>
+    <tr><td class="mono">/account/login, /register</td><td>ログイン / 登録</td><td>メンバー登録は無料・即時</td></tr>
+    <tr><td class="mono">/home/privacy</td><td>個人情報の取り扱い</td><td>取得情報、利用目的、公開範囲、照会キーの扱い</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3 id="s7-2">7.2 管理コンソール</h3>
+<div class="tw">
+<table>
+  <thead><tr><th class="mono" style="width:16em">URL</th><th style="width:10em">画面</th><th>主な操作</th></tr></thead>
+  <tbody>
+    <tr><td class="mono">/Admin/Dashboard</td><td>ダッシュボード</td><td>未対応件数、状態内訳、記事の公開範囲内訳、最近の動きと監査ログ</td></tr>
+    <tr><td class="mono">/Admin/Tickets</td><td>チケット一覧</td><td>状態 / 種別 / 公開範囲 / 未対応のみ での絞り込み、全文検索</td></tr>
+    <tr><td class="mono">/Admin/Tickets/Details/{id}</td><td>チケット詳細</td><td>状態変更、公開範囲切替、返信 / 社内メモ、担当と優先度、照会キー再発行、添付取得</td></tr>
+    <tr><td class="mono">/Admin/Articles</td><td>記事一覧</td><td>公開範囲 / 公開状態 / カテゴリでの絞り込み</td></tr>
+    <tr><td class="mono">/Admin/Articles/Edit/{id}</td><td>記事編集</td><td>本文（Markdown）、公開範囲、公開状態、カテゴリ / タグ、共有 URL の確認と再発行、削除</td></tr>
+    <tr><td class="mono">/Admin/Taxonomy</td><td>カテゴリ / タグ</td><td>追加・編集・削除（使用件数付き）</td></tr>
+    <tr><td class="mono">/Admin/Offerings</td><td>提供メニュー</td><td>並び順、目安価格・期間、表示 / 非表示</td></tr>
+    <tr><td class="mono">/Admin/Works</td><td>実績</td><td>1 件ずつ公開範囲を設定</td></tr>
+    <tr><td class="mono">/Admin/Skills</td><td>スキル</td><td>分類、習熟度 1〜5</td></tr>
+    <tr><td class="mono">/Admin/Settings</td><td>サイト設定</td><td>見出し・リード文・連絡先などの表示文言、環境情報</td></tr>
+    <tr><td class="mono">/Admin/Members</td><td>メンバー</td><td>ロール付与 / 剥奪、有効化 / 無効化</td></tr>
+    <tr><td class="mono">/Admin/Audit</td><td>操作履歴</td><td>操作種別での絞り込み</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3 id="s7-3">7.3 画面遷移</h3>
+<figure>
+<svg viewBox="0 0 900 290" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="依頼から完了までの画面遷移">
+  <defs><marker id="ar4" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#5b6b81"/></marker></defs>
+  <style>
+    .bx{fill:#ffffff;stroke:#c3cede;stroke-width:1.4}
+    .bxa{fill:#e8effd;stroke:#a9c7fa;stroke-width:1.4}
+    .bxb{fill:#e6f5ec;stroke:#9fd8b4;stroke-width:1.4}
+    .bt{font-family:sans-serif;font-size:12px;font-weight:700;fill:#0a1220;text-anchor:middle}
+    .bs{font-family:monospace;font-size:10px;fill:#5b6b81;text-anchor:middle}
+    .fl{stroke:#5b6b81;stroke-width:1.5;fill:none}
+    .fll{font-family:sans-serif;font-size:10.5px;fill:#5b6b81}
+    .lane{font-family:sans-serif;font-size:11px;font-weight:700;fill:#8494a8}
+  </style>
+
+  <text class="lane" x="20" y="34">依頼者</text>
+  <line x1="20" y1="44" x2="880" y2="44" stroke="#e5eaf1"/>
+  <text class="lane" x="20" y="196">管理者</text>
+  <line x1="20" y1="206" x2="880" y2="206" stroke="#e5eaf1"/>
+
+  <rect class="bxa" x="90" y="60" width="140" height="52" rx="8"/><text class="bt" x="160" y="82">依頼フォーム</text><text class="bs" x="160" y="99">/request</text>
+  <rect class="bxa" x="280" y="60" width="160" height="52" rx="8"/><text class="bt" x="360" y="82">受付完了</text><text class="bs" x="360" y="99">受付番号 + 照会キー</text>
+  <rect class="bxa" x="490" y="60" width="140" height="52" rx="8"/><text class="bt" x="560" y="82">進捗照会</text><text class="bs" x="560" y="99">/track</text>
+  <rect class="bxa" x="680" y="60" width="150" height="52" rx="8"/><text class="bt" x="755" y="82">追記・完了確認</text><text class="bs" x="755" y="99">やり取り / 履歴</text>
+
+  <rect class="bx" x="280" y="222" width="160" height="52" rx="8"/><text class="bt" x="360" y="244">チケット詳細</text><text class="bs" x="360" y="261">/Admin/Tickets</text>
+  <rect class="bx" x="490" y="222" width="140" height="52" rx="8"/><text class="bt" x="560" y="244">状態変更・返信</text><text class="bs" x="560" y="261">履歴に記録</text>
+  <rect class="bxb" x="680" y="222" width="150" height="52" rx="8"/><text class="bt" x="755" y="244">実績として公開</text><text class="bs" x="755" y="261">要約の入力が必須</text>
+
+  <path class="fl" d="M230,86 L278,86" marker-end="url(#ar4)"/>
+  <path class="fl" d="M440,86 L488,86" marker-end="url(#ar4)"/>
+  <path class="fl" d="M630,86 L678,86" marker-end="url(#ar4)"/>
+  <path class="fl" d="M360,112 L360,220" marker-end="url(#ar4)"/>
+  <text class="fll" x="366" y="170">チケット発行</text>
+  <path class="fl" d="M440,248 L488,248" marker-end="url(#ar4)"/>
+  <path class="fl" d="M630,248 L678,248" marker-end="url(#ar4)"/>
+  <path class="fl" d="M560,222 L560,114" marker-end="url(#ar4)"/>
+  <text class="fll" x="566" y="170">進捗が反映される</text>
+</svg>
+<figcaption>図 7-1　依頼から実績公開までの流れ</figcaption>
+</figure>
+
+<!-- ============================================================ -->
+<h2 id="s8">8. 認証・認可</h2>
+
+<h3>方式</h3>
+<ul>
+  <li>ASP.NET Core Identity + Cookie 認証（<code>ithub.auth</code>、HttpOnly、SameSite=Lax、有効期間 8 時間・スライディング）</li>
+  <li>ロールは <code>Admin</code> と <code>Member</code> の 2 種</li>
+  <li>管理エリアは <code>AdminControllerBase</code> に <code>[Area("Admin")]</code> と <code>[Authorize(Policy = "AdminOnly")]</code> を付け、<b>全コントローラーが継承</b>する（付け忘れを構造的に防ぐ）</li>
+  <li>パスワードは 8 文字以上、記号必須なし、10 回失敗でロックアウト</li>
+  <li>ログイン失敗時は「メールアドレスまたはパスワードが正しくありません」と、どちらが誤りかを伝えない</li>
+  <li>ログイン後の戻り先は <code>Url.IsLocalUrl</code> で検証し、外部サイトへの誘導を防ぐ</li>
+</ul>
+
+<h3>依頼者の「認証」</h3>
+<p>
+依頼者はアカウントを持ちません。進捗照会は<b>受付番号 + 照会キー</b>の一致で認可します。
+セッションには保存せず、<b>画面遷移のたびに毎回検証</b>します（追記の送信、添付のダウンロードを含む）。
+</p>
+
+<!-- ============================================================ -->
+<h2 id="s9">9. セキュリティ設計</h2>
+<div class="tw">
+<table>
+  <thead><tr><th style="width:12em">対策</th><th>実装</th></tr></thead>
+  <tbody>
+    <tr><td>CSRF</td><td>すべての POST に <code>[ValidateAntiForgeryToken]</code>。トークンなしの送信は 400</td></tr>
+    <tr><td>連投制限</td><td>依頼フォーム 5 回 / 10 分、照会 20 回 / 10 分（IP 単位の固定ウィンドウ）。<code>appsettings.json</code> の <code>RateLimits</code> で調整可</td></tr>
+    <tr><td>自動投稿よけ</td><td>画面に表示しない入力欄（<code>Website</code>）。埋まっていれば保存せず、完了画面へ受け流す</td></tr>
+    <tr><td>XSS</td><td>Razor の標準エスケープ。外部からの入力（依頼本文・追記）の Markdown は <code>DisableHtml()</code> で生 HTML を禁止。管理者の記事のみ拡張記法を許可</td></tr>
+    <tr><td>添付ファイル</td><td>拡張子ホワイトリスト（19 種）とサイズ上限 20MB。<b>wwwroot の外</b>（<code>App_Data/attachments</code>）に GUID 名で保存し、直リンク不可。取得は必ずコントローラーの権限判定を通す</td></tr>
+    <tr><td>パストラバーサル</td><td>保存名は <code>Path.GetFileName</code> を通してから結合</td></tr>
+    <tr><td>秘匿値の比較</td><td>照会キー・共有トークンとも固定時間比較</td></tr>
+    <tr><td>情報の伏せ方</td><td>権限外は 404。照会失敗時にどちらの入力が誤りか伝えない</td></tr>
+    <tr><td>レスポンスヘッダー</td><td><code>X-Content-Type-Options: nosniff</code> / <code>Referrer-Policy: strict-origin-when-cross-origin</code> / <code>X-Frame-Options: SAMEORIGIN</code></td></tr>
+    <tr><td>検索エンジン</td><td>公開範囲が「公開」でないページと、照会・完了・管理の各画面に <code>noindex, nofollow</code></td></tr>
+    <tr><td>監査</td><td>公開範囲変更、権限操作、キー再発行、記事削除を <code>AuditLogs</code> に記録</td></tr>
+    <tr><td>HTTPS</td><td>Development 以外で <code>UseHttpsRedirection</code> と HSTS を有効化</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="note">
+  <b>ローカル検証で HTTPS リダイレクトを外している理由</b>
+  開発用証明書（<code>dotnet dev-certs https</code>）を信頼させる操作をローカル検証の前提にしたくないためです。
+  <code>ASPNETCORE_ENVIRONMENT</code> が <code>Development</code> のときだけリダイレクトを行いません。
+  IaaS では Production で動かすため、この分岐がそのまま有効になります。
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s10">10. 共通処理</h2>
+
+<h3>日時の扱い</h3>
+<p>
+保存はすべて <b>UTC</b>、表示時にサーバーのローカル時刻へ変換します（<code>Services/Fmt.cs</code>）。
+<code>AppDbContext.SaveChanges</code> をオーバーライドし、Article / Ticket / SiteSetting の
+<code>UpdatedAt</code> を自動で打っています。
+</p>
+
+<h3>Markdown</h3>
+<div class="tw">
+<table>
+  <thead><tr><th style="width:9em">パイプライン</th><th style="width:11em">対象</th><th>設定</th></tr></thead>
+  <tbody>
+    <tr><td>trusted</td><td>管理者が書く記事</td><td><code>UseAdvancedExtensions()</code>（表・脚注・チェックリスト・見出し ID 自動付与）+ 自動リンク</td></tr>
+    <tr><td>untrusted</td><td>依頼本文・追記コメント</td><td><code>DisableHtml()</code> + 自動リンクのみ</td></tr>
+  </tbody>
+</table>
+</div>
+<p>
+目次は<b>描画済み HTML から見出しタグを抽出</b>して組み立てます（<code>MarkdownService.ExtractToc</code>）。
+Markdig が振った <code>id</code> をそのまま使うため、目次のリンク先と本文のアンカーが必ず一致します。
+Markdown 原文から独自に ID を生成する方式だと、ライブラリの採番規則が変わったときにずれます。
+</p>
+<p>
+外部リンク（<code>http(s)://</code>）には <code>target="_blank" rel="noopener noreferrer"</code> を自動付与します。
+</p>
+
+<h3>エラー処理</h3>
+<ul>
+  <li>Development：開発者例外ページ</li>
+  <li>それ以外：<code>/home/error</code> へ。詳細は画面に出さない</li>
+  <li>404 / 429 などは <code>UseStatusCodePagesWithReExecute("/home/status/{0}")</code> で共通のステータス画面へ</li>
+</ul>
+
+<h3>初期データ</h3>
+<p>
+<code>DbSeeder.InitializeAsync</code> が起動時に実行され、マイグレーション適用後に
+ロール・初期ユーザー・サイト設定・カテゴリ / タグ・記事 10 件・提供メニュー 5 件・実績 5 件・スキル 9 件・サンプル依頼 5 件を投入します。
+各投入処理は「既に 1 件でもあればスキップ」する形なので、<b>2 回目以降の起動では何もしません</b>。
+</p>
+
+<!-- ============================================================ -->
+<h2 id="s11">11. テスト設計</h2>
+<p>自動テスト <b>110 件</b>。<code>test.cmd</code> で実行します。</p>
+
+<div class="tw">
+<table>
+  <thead><tr><th style="width:12em">分類</th><th style="width:13em">方式</th><th>確認内容</th></tr></thead>
+  <tbody>
+    <tr>
+      <td>公開範囲</td><td>SQLite インメモリ</td>
+      <td>未ログイン / メンバー / 管理者 × 4 段階の一覧絞り込みと閲覧可否。下書きは公開範囲に関係なく出ないこと。共有トークンの正誤。非公開記事はトークンがあっても開けないこと</td>
+    </tr>
+    <tr>
+      <td>チケット</td><td>SQLite インメモリ</td>
+      <td>月次採番のリセットと連番、15 件連続発行で重複なし、発行直後は必ず非公開 + 受付、照会キーがハッシュ保存であること、大文字小文字とハイフンの吸収、再発行で旧キーが無効化されること、状態遷移の可否 8 パターン、公開時の要約必須</td>
+    </tr>
+    <tr>
+      <td>補助サービス</td><td>単体</td>
+      <td>トークン生成（紛らわしい文字を含まない / 一意）、スラッグ生成（日本語のみでも空にならない）、Markdown の生 HTML 抑止・目次抽出・コードブロック内の見出し除外、日時と容量の書式、添付の拡張子とサイズ判定</td>
+    </tr>
+    <tr>
+      <td>アクセス制御</td><td>WebApplicationFactory<br />（HTTP 経由）</td>
+      <td>公開ページが 200 を返すこと、非公開記事が 404、登録者限定が案内画面になり本文が出ないこと、一覧に限定記事が載らないこと、共有 URL でのみ開けること、管理画面が未ログインでログインへ、メンバーでは拒否されること、公開ページに依頼者名やメールが出ないこと</td>
+    </tr>
+    <tr>
+      <td>チケット業務フロー</td><td>WebApplicationFactory</td>
+      <td>フォーム送信 → 受付番号と照会キーの表示 → 照会 の一連。キー誤りで内容が出ないこと、社内メモが依頼者側に出ないこと、必須項目と同意チェックの検証、CSRF トークンなしが 400、自動投稿よけが働くこと</td>
+    </tr>
+    <tr>
+      <td>管理操作</td><td>WebApplicationFactory</td>
+      <td>メンバーのログイン後の閲覧範囲、公開範囲の切替が DB に反映されること、要約なしでは公開に上がらないこと、記事の公開範囲変更が監査ログに残ること</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<div class="note">
+  <b>テストと本番の DB を分けている</b>
+  統合テストは同じ <code>(localdb)\ItHub</code> インスタンス上の <code>ItHubDb_Test</code> を使います。
+  連投制限はテストの妨げになるため、テスト側の設定で上限だけを引き上げています（仕組み自体は本番と同じ経路を通ります）。
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s12">12. IaaS 配置設計</h2>
+
+<h3>想定構成</h3>
+<figure>
+<svg viewBox="0 0 880 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="IaaS 配置構成">
+  <defs><marker id="ar5" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#5b6b81"/></marker></defs>
+  <rect x="20" y="90" width="120" height="60" rx="9" fill="#f0f4f9" stroke="#c3cede"/>
+  <text x="80" y="115" font-family="sans-serif" font-size="13" font-weight="700" fill="#0a1220" text-anchor="middle">利用者</text>
+  <text x="80" y="134" font-family="sans-serif" font-size="11" fill="#5b6b81" text-anchor="middle">ブラウザー</text>
+
+  <rect x="200" y="30" width="660" height="200" rx="12" fill="#fbfcfe" stroke="#c3cede" stroke-dasharray="5 4"/>
+  <text x="216" y="52" font-family="sans-serif" font-size="11.5" font-weight="700" fill="#8494a8">IaaS（VM 1 台構成）</text>
+
+  <rect x="230" y="70" width="170" height="66" rx="9" fill="#e8effd" stroke="#a9c7fa"/>
+  <text x="315" y="95" font-family="sans-serif" font-size="13" font-weight="700" fill="#0a1220" text-anchor="middle">リバースプロキシ</text>
+  <text x="315" y="114" font-family="sans-serif" font-size="11" fill="#5b6b81" text-anchor="middle">443 / 80 → HTTPS 終端</text>
+  <text x="315" y="130" font-family="sans-serif" font-size="11" fill="#5b6b81" text-anchor="middle">証明書の自動更新</text>
+
+  <rect x="440" y="70" width="180" height="66" rx="9" fill="#e6f5ec" stroke="#9fd8b4"/>
+  <text x="530" y="95" font-family="sans-serif" font-size="13" font-weight="700" fill="#0a1220" text-anchor="middle">ItHub.Web</text>
+  <text x="530" y="114" font-family="sans-serif" font-size="11" fill="#5b6b81" text-anchor="middle">Kestrel / Production</text>
+  <text x="530" y="130" font-family="sans-serif" font-size="11" fill="#5b6b81" text-anchor="middle">サービスとして常駐</text>
+
+  <rect x="660" y="70" width="170" height="66" rx="9" fill="#f0e9fd" stroke="#d5c4fa"/>
+  <text x="745" y="95" font-family="sans-serif" font-size="13" font-weight="700" fill="#0a1220" text-anchor="middle">SQL Server</text>
+  <text x="745" y="114" font-family="sans-serif" font-size="11" fill="#5b6b81" text-anchor="middle">Express / Standard</text>
+  <text x="745" y="130" font-family="sans-serif" font-size="11" fill="#5b6b81" text-anchor="middle">名前付きインスタンス</text>
+
+  <rect x="440" y="160" width="180" height="52" rx="9" fill="#fdf1e0" stroke="#f3d3a0"/>
+  <text x="530" y="182" font-family="sans-serif" font-size="12.5" font-weight="700" fill="#0a1220" text-anchor="middle">App_Data/attachments</text>
+  <text x="530" y="199" font-family="sans-serif" font-size="11" fill="#5b6b81" text-anchor="middle">添付ファイル実体（要バックアップ）</text>
+
+  <rect x="660" y="160" width="170" height="52" rx="9" fill="#fdf1e0" stroke="#f3d3a0"/>
+  <text x="745" y="182" font-family="sans-serif" font-size="12.5" font-weight="700" fill="#0a1220" text-anchor="middle">日次バックアップ</text>
+  <text x="745" y="199" font-family="sans-serif" font-size="11" fill="#5b6b81" text-anchor="middle">DB + 添付</text>
+
+  <path d="M140,120 L228,105" stroke="#5b6b81" stroke-width="1.5" fill="none" marker-end="url(#ar5)"/>
+  <text x="146" y="112" font-family="sans-serif" font-size="10.5" fill="#5b6b81">HTTPS</text>
+  <path d="M400,103 L438,103" stroke="#5b6b81" stroke-width="1.5" fill="none" marker-end="url(#ar5)"/>
+  <path d="M620,103 L658,103" stroke="#5b6b81" stroke-width="1.5" fill="none" marker-end="url(#ar5)"/>
+  <path d="M530,136 L530,158" stroke="#5b6b81" stroke-width="1.5" fill="none" marker-end="url(#ar5)"/>
+  <path d="M745,136 L745,158" stroke="#5b6b81" stroke-width="1.5" fill="none" marker-end="url(#ar5)"/>
+</svg>
+<figcaption>図 12-1　最小構成。アプリと DB を 1 台に同居させる前提</figcaption>
+</figure>
+
+<h3>ローカルからの変更点</h3>
+<div class="tw">
+<table>
+  <thead><tr><th style="width:11em">項目</th><th style="width:15em">ローカル</th><th>IaaS</th></tr></thead>
+  <tbody>
+    <tr><td>データベース</td><td class="mono">(localdb)\ItHub</td><td>SQL Server Express / Standard の名前付きインスタンス。<b>接続文字列 1 行の差し替えで移行できる</b>（DB 固有機能を使っていないため）</td></tr>
+    <tr><td>環境</td><td>Development</td><td><code>ASPNETCORE_ENVIRONMENT=Production</code>。HTTPS リダイレクトと HSTS が有効になる</td></tr>
+    <tr><td>初期パスワード</td><td>appsettings.json に平文</td><td>環境変数またはユーザーシークレットへ移し、初回ログイン後に変更する</td></tr>
+    <tr><td>添付の保存先</td><td>App_Data/attachments</td><td>同上。<b>バックアップ対象に含める</b></td></tr>
+    <tr><td>連投制限</td><td>5 回 / 10 分</td><td>公開後の実態に合わせて <code>RateLimits</code> を調整</td></tr>
+    <tr><td>常駐</td><td>コンソールで <code>dotnet run</code></td><td>サービス登録（Windows サービス / systemd）</td></tr>
+    <tr><td>管理画面</td><td>認証のみ</td><td>認証に加え、IP 制限や別ポートでの提供も検討</td></tr>
+    <tr><td>メール通知</td><td>なし</td><td>必要なら <code>TicketService.IssueAsync</code> の後段に追加</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3>公開前チェックリスト</h3>
+<div class="tw">
+<table>
+  <thead><tr><th style="width:8em">分類</th><th>確認事項</th></tr></thead>
+  <tbody>
+    <tr><td>通信</td><td>独自ドメインを VM の IP に向けた／証明書を取得し自動更新を仕込んだ／HTTP を HTTPS へリダイレクトする／80・443 以外を閉じた</td></tr>
+    <tr><td>データ</td><td>DB の完全バックアップを日次取得している／<b>復元手順を実際に一度試した</b>／添付の保存先もバックアップ対象に入っている</td></tr>
+    <tr><td>ログ</td><td>アプリのログをファイルに残しローテーションしている／外部から死活監視を掛けている</td></tr>
+    <tr><td>更新</td><td>OS とランタイムの更新方針を決めた／配置時の停止可否を関係者と合意した</td></tr>
+    <tr><td>権限</td><td><b>管理者アカウントの初期パスワードを変更した</b>／管理画面への到達経路を絞った</td></tr>
+    <tr><td>内容</td><td>サンプルの記事・実績・依頼を削除または差し替えた／個人情報の取り扱いページを実態に合わせた／サイト設定の連絡先を実在のものにした</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="warn">
+  <b>初期データはサンプルです</b>
+  投入される記事 10 件・実績 5 件・依頼 5 件は動作確認用のダミーです（依頼者名やメールも架空のもの）。
+  公開前に管理コンソールから削除するか、内容を差し替えてください。
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s13">13. 制約と未実装事項</h2>
+<div class="tw">
+<table>
+  <thead><tr><th style="width:13em">項目</th><th>内容と回避策</th></tr></thead>
+  <tbody>
+    <tr><td>メール送信</td><td>未実装。受付番号と照会キーは完了画面の表示のみ。依頼者が控え忘れた場合は再発行で対応する</td></tr>
+    <tr><td>全文検索</td><td><code>LIKE</code> による部分一致。記事数が増えると遅くなる。必要になった段階で全文検索インデックスの導入を検討</td></tr>
+    <tr><td>クライアント検証</td><td>外部 CDN を避けるため未導入。検証はサーバー側のみで、エラー時はページが再描画される</td></tr>
+    <tr><td>利用者の削除</td><td>機能なし。無効化で運用する（Tickets の外部キーが NO ACTION のため）</td></tr>
+    <tr><td>添付の複数枚</td><td>依頼フォームからは 1 件のみ。追加は照会画面ではなくメール等で受ける想定</td></tr>
+    <tr><td>画像アップロード</td><td>記事本文への画像挿入 UI はない。外部 URL の参照は可能</td></tr>
+    <tr><td>多言語</td><td>日本語のみ</td></tr>
+    <tr><td>スケールアウト</td><td>単一ノード前提。複数ノードにする場合は採番のトランザクション設計とレート制限の分散化を見直す</td></tr>
+  </tbody>
+</table>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s14">14. 付録</h2>
+
+<h3>A. 設定項目一覧（appsettings.json）</h3>
+<div class="tw">
+<table>
+  <thead><tr><th class="mono" style="width:19em">キー</th><th style="width:9em">既定値</th><th>説明</th></tr></thead>
+  <tbody>
+    <tr><td class="mono">ConnectionStrings:Default</td><td>—</td><td>接続文字列</td></tr>
+    <tr><td class="mono">Seed:AdminEmail / AdminPassword</td><td>admin@localhost / Admin#2026</td><td>初期管理者。初回起動時にのみ使用</td></tr>
+    <tr><td class="mono">Seed:MemberEmail / MemberPassword</td><td>member@localhost / Member#2026</td><td>初期メンバー（動作確認用）</td></tr>
+    <tr><td class="mono">Storage:AttachmentPath</td><td>App_Data/attachments</td><td>添付ファイルの保存先。相対パスはコンテンツルート基準</td></tr>
+    <tr><td class="mono">RateLimits:TicketSubmitPerWindow</td><td>5</td><td>依頼フォームの上限回数</td></tr>
+    <tr><td class="mono">RateLimits:TrackLookupPerWindow</td><td>20</td><td>照会の上限回数</td></tr>
+    <tr><td class="mono">RateLimits:WindowMinutes</td><td>10</td><td>上記のウィンドウ（分）</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3>B. サイト設定のキー</h3>
+<div class="tw">
+<table>
+  <thead><tr><th class="mono" style="width:14em">キー</th><th>表示場所</th></tr></thead>
+  <tbody>
+    <tr><td class="mono">Site.Name</td><td>ヘッダー、ページタイトル</td></tr>
+    <tr><td class="mono">Site.Tagline</td><td>サイト名の下の短い説明</td></tr>
+    <tr><td class="mono">Hero.Title / Hero.Lead</td><td>トップページ最上部の見出しとリード文</td></tr>
+    <tr><td class="mono">Owner.Name / Owner.Role / Owner.Bio</td><td>プロフィールページ</td></tr>
+    <tr><td class="mono">Contact.Email</td><td>フッター、プロフィール</td></tr>
+    <tr><td class="mono">Contact.ResponseNote</td><td>トップ、依頼フォーム、受付完了画面の返信目安</td></tr>
+    <tr><td class="mono">Site.FooterNote</td><td>フッターの注記</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3>C. 用語</h3>
+<div class="tw">
+<table>
+  <thead><tr><th style="width:11em">用語</th><th>意味</th></tr></thead>
+  <tbody>
+    <tr><td>公開範囲（Visibility）</td><td>誰に見せるかの区分。公開 / リンク限定 / 登録者限定 / 非公開の 4 段階</td></tr>
+    <tr><td>公開状態（Status）</td><td>出せる状態かどうか。下書き / 公開中 / アーカイブ</td></tr>
+    <tr><td>受付番号</td><td>依頼チケットの識別子。<code>REQ-yyyyMM-0001</code></td></tr>
+    <tr><td>照会キー</td><td>依頼者が進捗照会に使う 16 文字の鍵。ハッシュのみ保存</td></tr>
+    <tr><td>共有トークン</td><td>リンク限定記事の URL に含まれる 32 文字の鍵</td></tr>
+    <tr><td>公開用の要約</td><td>依頼を実績として公開するときに管理者が書く、個人情報を含まない説明文</td></tr>
+    <tr><td>社内メモ</td><td>依頼者に見せないコメント</td></tr>
+    <tr><td>スラッグ</td><td>記事の URL に使う半角英小文字・数字・ハイフンの識別子</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3>D. 参考</h3>
+<ul>
+  <li><a href="https://learn.microsoft.com/ja-jp/aspnet/core/" target="_blank" rel="noopener">ASP.NET Core ドキュメント</a></li>
+  <li><a href="https://learn.microsoft.com/ja-jp/ef/core/" target="_blank" rel="noopener">Entity Framework Core ドキュメント</a></li>
+  <li><a href="https://learn.microsoft.com/ja-jp/sql/database-engine/configure-windows/sql-server-express-localdb" target="_blank" rel="noopener">SQL Server Express LocalDB</a></li>
+  <li><a href="https://learn.microsoft.com/ja-jp/aspnet/core/performance/rate-limit" target="_blank" rel="noopener">ASP.NET Core のレート制限ミドルウェア</a></li>
+</ul>
+
+<footer class="docfoot">
+  <span>IT Knowledge Hub システム設計書 v1.0</span>
+  <span>2026-09-10</span>
+</footer>
+
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,41 @@
+@model TrackLookupViewModel
+
+<div class="page">
+    <div class="container" style="max-width:560px">
+        <h1>依頼状況の照会</h1>
+        <p class="text-muted">
+            依頼時に発行された<b>受付番号</b>と<b>照会キー</b>を入力してください。ログインは不要です。
+        </p>
+
+        <form method="post" class="card">
+            <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+
+            <div class="form-group">
+                <label asp-for="TicketNo" class="form-label">受付番号</label>
+                <input asp-for="TicketNo" class="mono" placeholder="REQ-202609-0001" autocomplete="off" />
+                <span asp-validation-for="TicketNo" class="field-error"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="AccessKey" class="form-label">照会キー</label>
+                <input asp-for="AccessKey" class="mono" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" />
+                <span class="form-hint">大文字・小文字とハイフンの違いは自動で吸収します。</span>
+                <span asp-validation-for="AccessKey" class="field-error"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">照会する</button>
+        </form>
+
+        <div class="card" style="margin-top:1.4rem">
+            <b class="text-sm">照会キーを紛失した場合</b>
+            <p class="text-sm text-muted" style="margin:.5rem 0 0">
+                照会キーはハッシュ化して保存しているため、こちらでも元の値をお伝えできません。
+                受付番号とご依頼時のお名前を添えてご連絡いただければ、新しいキーを再発行します。
+            </p>
+        </div>
+
+        <p style="text-align:center;margin-top:1.4rem">
+            <a class="text-sm" asp-controller="Request" asp-action="Index">新しく依頼チケットを発行する</a>
+        </p>
+    </div>
+</div>

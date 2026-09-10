@@ -1,0 +1,250 @@
+@model TicketDetailViewModel
+@inject MarkdownService Markdown
+@{
+    var t = Model.Ticket;
+    var comments = t.Comments.OrderBy(x => x.CreatedAt).ToList();
+    var events = t.Events.OrderByDescending(x => x.CreatedAt).ToList();
+}
+
+<div class="admin-head">
+    <div>
+        <div class="mono text-sm text-muted">@t.TicketNo</div>
+        <h1>@t.Title</h1>
+        <p>
+            <span class="badge @DisplayNames.BadgeOf(t.Status)">@DisplayNames.Of(t.Status)</span>
+            <span class="badge @DisplayNames.BadgeOf(t.Visibility)">@DisplayNames.Of(t.Visibility)</span>
+            <span class="text-sm text-muted">@DisplayNames.Of(t.RequestType) / 優先度 @DisplayNames.Of(t.Priority)</span>
+        </p>
+    </div>
+    <a class="btn btn-sm" asp-action="Index">一覧へ戻る</a>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.IssuedAccessKey))
+{
+    <div class="alert alert-warn">
+        <b>照会キーを再発行しました。この画面を離れると二度と表示できません。</b>
+        <div class="keybox" style="margin-top:.7rem">
+            <div class="label">新しい照会キー</div>
+            <div class="value">@Model.IssuedAccessKey</div>
+            <button type="button" class="btn btn-sm copy-btn" data-copy="@Model.IssuedAccessKey">コピー</button>
+        </div>
+        依頼者 (@t.RequesterEmail) へお伝えください。
+    </div>
+}
+
+<div class="grid" style="grid-template-columns:minmax(0,1.7fr) minmax(280px,1fr);align-items:start;gap:1.4rem">
+    <div class="stack">
+        <div class="panel">
+            <div class="panel-head">ご依頼内容</div>
+            <div class="panel-body">
+                <div class="prose" style="font-size:.94rem">@Markdown.ToHtml(t.Body)</div>
+            </div>
+        </div>
+
+        @if (t.Attachments.Count > 0)
+        {
+            <div class="panel">
+                <div class="panel-head">添付ファイル (@t.Attachments.Count)</div>
+                <div class="panel-body row">
+                    @foreach (var f in t.Attachments)
+                    {
+                        <a class="btn btn-sm" asp-action="Download" asp-route-id="@f.Id">
+                            📎 @f.FileName <span class="text-faint">(@Fmt.Bytes(f.Size))</span>
+                        </a>
+                    }
+                </div>
+            </div>
+        }
+
+        <div class="panel">
+            <div class="panel-head">やり取り (@comments.Count 件)</div>
+            <div class="panel-body">
+                @if (comments.Count == 0)
+                {
+                    <p class="text-muted text-sm">まだやり取りはありません。</p>
+                }
+                @foreach (var c in comments)
+                {
+                    <div class="comment @(c.IsInternal ? "internal" : c.IsStaff ? "staff" : "")">
+                        <div class="comment-head">
+                            <b>@c.AuthorName</b>
+                            @if (c.IsInternal)
+                            {
+                                <span class="badge badge-progress">社内メモ</span>
+                            }
+                            else if (c.IsStaff)
+                            {
+                                <span class="chip text-xs">担当者</span>
+                            }
+                            else
+                            {
+                                <span class="chip text-xs">依頼者</span>
+                            }
+                            <span class="text-faint text-xs">@Fmt.DateTime(c.CreatedAt)</span>
+                        </div>
+                        <div class="comment-body prose">@Markdown.ToHtml(c.Body)</div>
+                    </div>
+                }
+
+                <form method="post" asp-action="Comment" style="margin-top:1.2rem">
+                    <input type="hidden" name="id" value="@t.Id" />
+                    <div class="form-group">
+                        <label class="form-label" for="body">投稿する</label>
+                        <textarea id="body" name="body" rows="5" placeholder="Markdown が使えます。"></textarea>
+                    </div>
+                    <label class="check">
+                        <input type="checkbox" name="isInternal" value="true" />
+                        <span>社内メモとして保存する(依頼者の照会画面には表示されません)</span>
+                    </label>
+                    <button type="submit" class="btn btn-primary">投稿する</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-head">履歴</div>
+            <div class="panel-body">
+                <div class="timeline">
+                    @foreach (var e in events)
+                    {
+                        <div class="tl-item @(e == events.FirstOrDefault() ? "is-accent" : "")">
+                            <div class="tl-head">
+                                <b>@Fmt.DateTime(e.CreatedAt)</b>
+                                <span class="chip text-xs">@e.EventType</span>
+                                @if (!e.IsVisibleToRequester)
+                                {
+                                    <span class="badge badge-progress">依頼者非表示</span>
+                                }
+                                <span class="text-faint text-xs">@e.ActorName</span>
+                            </div>
+                            <div class="tl-body">@e.Description</div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <aside class="stack">
+        <div class="panel">
+            <div class="panel-head">状態を変更</div>
+            <div class="panel-body">
+                @if (Model.NextStatuses.Length == 0)
+                {
+                    <p class="text-muted text-sm" style="margin:0">この状態からは変更できません。</p>
+                }
+                else
+                {
+                    <form method="post" asp-action="ChangeStatus">
+                        <input type="hidden" name="id" value="@t.Id" />
+                        <div class="form-group">
+                            <label class="form-label" for="to">変更先</label>
+                            <select id="to" name="to">
+                                @foreach (var s in Model.NextStatuses)
+                                {
+                                    <option value="@s">@DisplayNames.Of(s)</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="note">補足(履歴に残ります)</label>
+                            <input id="note" name="note" placeholder="任意" />
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block">変更する</button>
+                    </form>
+                }
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-head">公開範囲</div>
+            <div class="panel-body">
+                <form method="post" asp-action="ChangeVisibility">
+                    <input type="hidden" name="id" value="@t.Id" />
+                    <div class="form-group">
+                        <label class="form-label" for="vis">公開範囲</label>
+                        <select id="vis" name="to">
+                            @foreach (var v in Enum.GetValues<Visibility>())
+                            {
+                                <option value="@v" selected="@(t.Visibility == v)">@DisplayNames.Of(v)</option>
+                            }
+                        </select>
+                        <span class="form-hint">@DisplayNames.DescriptionOf(t.Visibility)</span>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="publicSummary">公開用の要約</label>
+                        <textarea id="publicSummary" name="publicSummary" rows="4"
+                                  placeholder="個人情報を含まない形で書き換えてください。">@t.PublicSummary</textarea>
+                        <span class="form-hint">
+                            非公開以外にする場合は必須です。依頼本文がそのまま公開されることはありません。
+                        </span>
+                    </div>
+                    <button type="submit" class="btn btn-block">公開範囲を更新</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-head">担当と優先度</div>
+            <div class="panel-body">
+                <form method="post" asp-action="Assign">
+                    <input type="hidden" name="id" value="@t.Id" />
+                    <div class="form-group">
+                        <label class="form-label" for="assigneeId">担当者</label>
+                        <select id="assigneeId" name="assigneeId">
+                            <option value="">未割当</option>
+                            @foreach (var u in Model.Assignees)
+                            {
+                                <option value="@u.Id" selected="@(t.AssigneeId == u.Id)">@u.DisplayName</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="priority">優先度</label>
+                        <select id="priority" name="priority">
+                            @foreach (var p in Enum.GetValues<TicketPriority>())
+                            {
+                                <option value="@p" selected="@(t.Priority == p)">@DisplayNames.Of(p)</option>
+                            }
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-block">更新する</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-head">依頼者情報(非公開)</div>
+            <div class="panel-body">
+                <dl class="kv">
+                    <dt>お名前</dt><dd>@t.RequesterName</dd>
+                    <dt>メール</dt><dd class="mono text-xs">@t.RequesterEmail</dd>
+                    <dt>会社名</dt><dd>@(t.RequesterCompany ?? "—")</dd>
+                    <dt>電話</dt><dd>@(t.RequesterPhone ?? "—")</dd>
+                    <dt>予算</dt><dd>@(t.BudgetNote ?? "—")</dd>
+                    <dt>希望期日</dt><dd>@Fmt.Date(t.DesiredDate)</dd>
+                    <dt>受付日時</dt><dd>@Fmt.DateTime(t.CreatedAt)</dd>
+                    <dt>最終更新</dt><dd>@Fmt.DateTime(t.UpdatedAt)</dd>
+                    <dt>送信元IP</dt><dd class="mono text-xs">@(t.SourceIp ?? "—")</dd>
+                </dl>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-head">照会キー</div>
+            <div class="panel-body">
+                <p class="text-sm text-muted">
+                    照会キーはハッシュ化して保存しており、元の値は表示できません。
+                    依頼者が紛失した場合は再発行してください。
+                </p>
+                <form method="post" asp-action="ReissueKey">
+                    <input type="hidden" name="id" value="@t.Id" />
+                    <button type="submit" class="btn btn-danger btn-block"
+                            data-confirm="照会キーを再発行します。以前のキーは使えなくなります。よろしいですか?">
+                        照会キーを再発行する
+                    </button>
+                </form>
+            </div>
+        </div>
+    </aside>
+</div>

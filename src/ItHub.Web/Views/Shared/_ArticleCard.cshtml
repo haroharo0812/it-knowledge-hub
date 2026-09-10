@@ -1,0 +1,41 @@
+@model Article
+@{
+    var isShareOnly = Model.Visibility == Visibility.Unlisted;
+    var url = isShareOnly
+        ? Url.Action("Shared", "Knowledge", new { token = Model.ShareToken })
+        : Url.Action("Details", "Knowledge", new { slug = Model.Slug });
+}
+<article class="card card-hover article-card">
+    <div class="row text-xs" style="margin-bottom:.6rem">
+        @if (Model.Category is not null)
+        {
+            <span class="chip">
+                <span class="cat-dot" style="background:@Model.Category.ColorHex"></span>
+                @Model.Category.Name
+            </span>
+        }
+        @if (Model.IsPinned)
+        {
+            <span class="chip">📌 注目</span>
+        }
+        @if (Model.Visibility != Visibility.Public)
+        {
+            <span class="badge @DisplayNames.BadgeOf(Model.Visibility)">@DisplayNames.Of(Model.Visibility)</span>
+        }
+        @if (Model.Status != ContentStatus.Published)
+        {
+            <span class="badge badge-closed">@DisplayNames.Of(Model.Status)</span>
+        }
+    </div>
+
+    <h3 class="card-title"><a href="@url">@Model.Title</a></h3>
+
+    <p class="excerpt">
+        @(string.IsNullOrWhiteSpace(Model.Summary) ? MarkdownService.Excerpt(Model.Body, 110) : Model.Summary)
+    </p>
+
+    <div class="article-meta">
+        <span>@Fmt.Date(Model.PublishedAt ?? Model.CreatedAt)</span>
+        <span>👁 @Model.ViewCount</span>
+    </div>
+</article>

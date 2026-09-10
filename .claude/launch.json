@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "ithub",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": ["run", "--project", "src/ItHub.Web/ItHub.Web.csproj", "--urls", "http://localhost:5285"],
+      "port": 5285
+    }
+  ]
+}

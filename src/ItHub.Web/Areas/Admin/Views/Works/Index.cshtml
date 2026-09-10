@@ -1,0 +1,99 @@
+@model List<WorkItem>
+@{
+    var editing = (WorkItem)ViewBag.Editing;
+}
+
+<div class="admin-head">
+    <div>
+        <h1>実績</h1>
+        <p>公開範囲を 1 件ずつ設定できます。取引先が特定できる情報は「非公開」または「登録者限定」に置いてください。</p>
+    </div>
+    @if (editing.Id != 0)
+    {
+        <a class="btn btn-sm" asp-action="Index">新規追加に切り替え</a>
+    }
+</div>
+
+<div class="grid" style="grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);align-items:start;gap:1.4rem">
+    <div class="table-wrap">
+        <table class="data">
+            <thead>
+                <tr><th>順</th><th>タイトル</th><th>顧客 / 期間</th><th>公開範囲</th><th></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var w in Model)
+                {
+                    <tr>
+                        <td class="text-faint text-sm">@w.SortOrder</td>
+                        <td>
+                            <a asp-action="Index" asp-route-edit="@w.Id">@w.Title</a>
+                            <div class="text-xs text-faint">@w.Technologies</div>
+                        </td>
+                        <td class="text-xs nowrap">@w.ClientLabel<br />@w.Period</td>
+                        <td class="nowrap"><span class="badge @DisplayNames.BadgeOf(w.Visibility)">@DisplayNames.Of(w.Visibility)</span></td>
+                        <td class="nowrap">
+                            <form method="post" asp-action="Delete" style="display:inline">
+                                <input type="hidden" name="id" value="@w.Id" />
+                                <button type="submit" class="btn btn-sm btn-ghost"
+                                        data-confirm="この実績を削除します。よろしいですか?">削除</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                @if (Model.Count == 0)
+                {
+                    <tr><td colspan="5" class="text-muted">実績がありません。</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="panel">
+        <div class="panel-head">@(editing.Id == 0 ? "実績を追加" : "実績を編集")</div>
+        <div class="panel-body">
+            <form method="post" asp-action="Save">
+                <input type="hidden" name="Id" value="@editing.Id" />
+                <div class="form-group">
+                    <label class="form-label" for="title">タイトル</label>
+                    <input id="title" name="Title" value="@editing.Title" />
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="client">顧客表記</label>
+                        <input id="client" name="ClientLabel" value="@editing.ClientLabel"
+                               placeholder="例) 製造業A社" />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="period">期間</label>
+                        <input id="period" name="Period" value="@editing.Period" placeholder="例) 2026-01 〜 2026-06" />
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="summary">概要</label>
+                    <textarea id="summary" name="Summary" rows="5">@editing.Summary</textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="tech">使用技術(カンマ区切り)</label>
+                    <input id="tech" name="Technologies" value="@editing.Technologies"
+                           placeholder="ASP.NET Core, SQL Server" />
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="vis">公開範囲</label>
+                        <select id="vis" name="Visibility">
+                            @foreach (var v in Enum.GetValues<Visibility>())
+                            {
+                                <option value="@v" selected="@(editing.Visibility == v)">@DisplayNames.Of(v)</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="sort">並び順</label>
+                        <input id="sort" name="SortOrder" type="number" value="@editing.SortOrder" />
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">保存する</button>
+            </form>
+        </div>
+    </div>
+</div>

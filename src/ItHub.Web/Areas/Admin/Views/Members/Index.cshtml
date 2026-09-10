@@ -1,0 +1,77 @@
+@model MemberListViewModel
+
+<div class="admin-head">
+    <div>
+        <h1>メンバー</h1>
+        <p>
+            登録者限定コンテンツを閲覧できるのは Member 以上のロールを持つ利用者です。
+            Admin は管理コンソールへ入れます。
+        </p>
+    </div>
+</div>
+
+<div class="table-wrap">
+    <table class="data">
+        <thead>
+            <tr>
+                <th>表示名</th>
+                <th>メールアドレス</th>
+                <th>権限</th>
+                <th class="nowrap">依頼</th>
+                <th class="nowrap">登録日</th>
+                <th class="nowrap">最終ログイン</th>
+                <th>状態</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var m in Model.Members)
+            {
+                <tr>
+                    <td>
+                        @m.User.DisplayName
+                        @if (!string.IsNullOrWhiteSpace(m.User.Company))
+                        {
+                            <div class="text-xs text-faint">@m.User.Company</div>
+                        }
+                    </td>
+                    <td class="mono text-xs">@m.User.Email</td>
+                    <td class="nowrap">
+                        @foreach (var role in Roles.All)
+                        {
+                            var has = m.Roles.Contains(role);
+                            <form method="post" asp-action="SetRole" style="display:inline">
+                                <input type="hidden" name="id" value="@m.User.Id" />
+                                <input type="hidden" name="role" value="@role" />
+                                <input type="hidden" name="grant" value="@((!has).ToString().ToLowerInvariant())" />
+                                <button type="submit" class="chip @(has ? "on" : "")" style="cursor:pointer;font-family:inherit"
+                                        title="@(has ? "この権限を外す" : "この権限を付与する")">@role</button>
+                            </form>
+                        }
+                    </td>
+                    <td class="text-sm">@m.TicketCount</td>
+                    <td class="text-xs text-faint nowrap">@Fmt.Date(m.User.CreatedAt)</td>
+                    <td class="text-xs text-faint nowrap">@Fmt.DateTime(m.User.LastLoginAt)</td>
+                    <td class="nowrap">
+                        <span class="badge @(m.User.IsActive ? "badge-resolved" : "badge-rejected")">
+                            @(m.User.IsActive ? "有効" : "無効")
+                        </span>
+                    </td>
+                    <td class="nowrap">
+                        <form method="post" asp-action="ToggleActive" style="display:inline">
+                            <input type="hidden" name="id" value="@m.User.Id" />
+                            <button type="submit" class="btn btn-sm btn-ghost"
+                                    data-confirm="このアカウントの有効/無効を切り替えます。よろしいですか?">
+                                @(m.User.IsActive ? "無効化" : "有効化")
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<p class="text-xs text-faint" style="margin-top:.8rem">
+    権限バッジをクリックすると付与 / 剥奪が切り替わります。自分自身の管理者権限は外せません。
+</p>

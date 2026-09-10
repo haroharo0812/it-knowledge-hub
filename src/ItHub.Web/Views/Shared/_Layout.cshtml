@@ -1,0 +1,119 @@
+@inject SiteSettingsService Settings
+@{
+    var siteName = await Settings.GetAsync(SiteSettingsService.SiteName, "IT Knowledge Hub");
+    var tagline = await Settings.GetAsync(SiteSettingsService.Tagline, "情報共有とお仕事のご相談窓口");
+    var footerNote = await Settings.GetAsync(SiteSettingsService.FooterNote, "");
+    var contactEmail = await Settings.GetAsync(SiteSettingsService.ContactEmail, "");
+    var current = (ViewContext.RouteData.Values["controller"] as string ?? "").ToLowerInvariant();
+    var currentAction = (ViewContext.RouteData.Values["action"] as string ?? "").ToLowerInvariant();
+    var isAdmin = User.IsInRole(Roles.Admin);
+    string Active(string c, string? a = null) =>
+        current == c && (a is null || currentAction == a) ? "active" : "";
+}
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@(ViewData["Title"] is null ? siteName : $"{ViewData["Title"]} | {siteName}")</title>
+    <meta name="description" content="@(ViewData["Description"] ?? tagline)" />
+    @if (ViewData["NoIndex"] is true)
+    {
+        <meta name="robots" content="noindex, nofollow" />
+    }
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="icon" href="~/favicon.svg" type="image/svg+xml" />
+    <script>
+        // 描画前にテーマを当てて、切り替え時のちらつきを防ぐ
+        (function () {
+            try { if (localStorage.getItem('ithub.theme') === 'light') document.documentElement.setAttribute('data-theme', 'light'); } catch (e) { }
+        })();
+    </script>
+</head>
+<body>
+    <a href="#main" class="visually-hidden">本文へスキップ</a>
+
+    <header class="site-header">
+        <div class="container inner">
+            <a class="brand" asp-controller="Home" asp-action="Index">
+                <span class="brand-mark">IKH</span>
+                <span class="brand-text">
+                    @siteName
+                    <small>@tagline</small>
+                </span>
+            </a>
+
+            <button class="icon-btn nav-toggle" data-nav-toggle aria-expanded="false" aria-label="メニューを開く">≡</button>
+
+            <nav class="nav" data-nav>
+                <a class="@Active("knowledge")" asp-controller="Knowledge" asp-action="Index">ナレッジ</a>
+                <a class="@Active("home", "works")" asp-controller="Home" asp-action="Works">実績</a>
+                <a class="@Active("home", "about")" asp-controller="Home" asp-action="About">プロフィール</a>
+                <a class="@Active("track")" asp-controller="Track" asp-action="Index">依頼状況の照会</a>
+                @if (isAdmin)
+                {
+                    <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index">管理</a>
+                }
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <form asp-controller="Account" asp-action="Logout" method="post" style="display:inline">
+                        <button type="submit" class="btn btn-sm btn-ghost">ログアウト</button>
+                    </form>
+                }
+                else
+                {
+                    <a asp-controller="Account" asp-action="Login">ログイン</a>
+                }
+                <a class="btn btn-primary btn-sm" asp-controller="Request" asp-action="Index">依頼する</a>
+                <button class="icon-btn" data-theme-toggle aria-label="テーマを切り替え">☀</button>
+            </nav>
+        </div>
+    </header>
+
+    <main id="main">
+        @RenderBody()
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div>
+                    <div class="brand" style="margin-bottom:.6rem">
+                        <span class="brand-mark">IKH</span>
+                        <span class="brand-text">@siteName<small>@tagline</small></span>
+                    </div>
+                    <p class="text-muted text-sm" style="max-width:42ch">
+                        @footerNote
+                    </p>
+                </div>
+                <div>
+                    <h4>コンテンツ</h4>
+                    <ul>
+                        <li><a asp-controller="Knowledge" asp-action="Index">ナレッジ一覧</a></li>
+                        <li><a asp-controller="Home" asp-action="Works">実績</a></li>
+                        <li><a asp-controller="Home" asp-action="About">プロフィール</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4>お仕事のご依頼</h4>
+                    <ul>
+                        <li><a asp-controller="Request" asp-action="Index">依頼チケットを発行</a></li>
+                        <li><a asp-controller="Track" asp-action="Index">依頼状況を照会</a></li>
+                        @if (!string.IsNullOrWhiteSpace(contactEmail))
+                        {
+                            <li><span class="text-faint">@contactEmail</span></li>
+                        }
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <span>&copy; @DateTime.Now.Year @siteName</span>
+                <span class="mono text-xs">ASP.NET Core @Environment.Version.Major / SQL Server</span>
+            </div>
+        </div>
+    </footer>
+
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

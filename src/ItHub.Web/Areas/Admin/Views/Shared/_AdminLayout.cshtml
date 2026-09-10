@@ -1,0 +1,70 @@
+@inject SiteSettingsService Settings
+@{
+    var siteName = await Settings.GetAsync(SiteSettingsService.SiteName, "IT Knowledge Hub");
+    var c = (ViewContext.RouteData.Values["controller"] as string ?? "").ToLowerInvariant();
+    string On(string name) => c == name ? "active" : "";
+}
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] | 管理 | @siteName</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="icon" href="~/favicon.svg" type="image/svg+xml" />
+    <script>
+        (function () {
+            try { if (localStorage.getItem('ithub.theme') === 'light') document.documentElement.setAttribute('data-theme', 'light'); } catch (e) { }
+        })();
+    </script>
+</head>
+<body>
+    <header class="site-header">
+        <div class="container inner" style="width:100%">
+            <a class="brand" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">
+                <span class="brand-mark">IKH</span>
+                <span class="brand-text">@siteName<small>管理コンソール</small></span>
+            </a>
+            <nav class="nav" data-nav>
+                <a asp-area="" asp-controller="Home" asp-action="Index">公開サイトを見る ↗</a>
+                <span class="text-sm text-muted nowrap">@User.Identity?.Name</span>
+                <form asp-area="" asp-controller="Account" asp-action="Logout" method="post" style="display:inline">
+                    <button type="submit" class="btn btn-sm btn-ghost">ログアウト</button>
+                </form>
+                <button class="icon-btn" data-theme-toggle aria-label="テーマを切り替え">☀</button>
+            </nav>
+        </div>
+    </header>
+
+    <div class="admin-shell">
+        <aside class="admin-side">
+            <div class="grp">依頼</div>
+            <a class="@On("dashboard")" asp-controller="Dashboard" asp-action="Index"><span class="ic">▤</span>ダッシュボード</a>
+            <a class="@On("tickets")" asp-controller="Tickets" asp-action="Index"><span class="ic">🎫</span>依頼チケット</a>
+
+            <div class="grp">情報共有</div>
+            <a class="@On("articles")" asp-controller="Articles" asp-action="Index"><span class="ic">📄</span>ナレッジ記事</a>
+            <a class="@On("taxonomy")" asp-controller="Taxonomy" asp-action="Index"><span class="ic">🏷</span>カテゴリ / タグ</a>
+
+            <div class="grp">サイト</div>
+            <a class="@On("offerings")" asp-controller="Offerings" asp-action="Index"><span class="ic">◆</span>提供メニュー</a>
+            <a class="@On("works")" asp-controller="Works" asp-action="Index"><span class="ic">🗂</span>実績</a>
+            <a class="@On("skills")" asp-controller="Skills" asp-action="Index"><span class="ic">◈</span>スキル</a>
+            <a class="@On("settings")" asp-controller="Settings" asp-action="Index"><span class="ic">⚙</span>サイト設定</a>
+
+            <div class="grp">運用</div>
+            <a class="@On("members")" asp-controller="Members" asp-action="Index"><span class="ic">👥</span>メンバー</a>
+            <a class="@On("audit")" asp-controller="Audit" asp-action="Index"><span class="ic">📋</span>操作履歴</a>
+        </aside>
+
+        <main class="admin-main">
+            <partial name="_Flash" />
+            @RenderBody()
+        </main>
+    </div>
+
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

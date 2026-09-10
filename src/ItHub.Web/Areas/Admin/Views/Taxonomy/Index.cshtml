@@ -1,0 +1,148 @@
+@model TaxonomyViewModel
+
+<div class="admin-head">
+    <div>
+        <h1>カテゴリ / タグ</h1>
+        <p>記事の分類。カテゴリは 1 記事に 1 つ、タグは複数付けられます。</p>
+    </div>
+</div>
+
+<div class="grid grid-2">
+    @* ---- カテゴリ ---- *@
+    <div class="stack">
+        <div class="panel">
+            <div class="panel-head">
+                カテゴリ (@Model.Categories.Count)
+                @if (Model.EditingCategory.Id != 0)
+                {
+                    <a class="text-sm" asp-action="Index">新規追加に切り替え</a>
+                }
+            </div>
+            <div class="table-wrap" style="border:0;border-radius:0">
+                <table class="data">
+                    <thead>
+                        <tr><th>名称</th><th>スラッグ</th><th class="nowrap">記事数</th><th></th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var c in Model.Categories)
+                        {
+                            <tr>
+                                <td>
+                                    <span class="cat-dot" style="background:@c.ColorHex"></span>
+                                    <a asp-action="Index" asp-route-editCategory="@c.Id">@c.Name</a>
+                                </td>
+                                <td class="mono text-xs">@c.Slug</td>
+                                <td class="text-sm">@(Model.CategoryUsage.TryGetValue(c.Id, out var n) ? n : 0)</td>
+                                <td class="nowrap">
+                                    <form method="post" asp-action="DeleteCategory" style="display:inline">
+                                        <input type="hidden" name="id" value="@c.Id" />
+                                        <button type="submit" class="btn btn-sm btn-ghost"
+                                                data-confirm="このカテゴリを削除します。所属する記事は未分類になります。よろしいですか?">削除</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                        @if (Model.Categories.Count == 0)
+                        {
+                            <tr><td colspan="4" class="text-muted">カテゴリがありません。</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-head">@(Model.EditingCategory.Id == 0 ? "カテゴリを追加" : "カテゴリを編集")</div>
+            <div class="panel-body">
+                <form method="post" asp-action="SaveCategory">
+                    <input type="hidden" name="Id" value="@Model.EditingCategory.Id" />
+                    <div class="form-group">
+                        <label class="form-label" for="catName">名称</label>
+                        <input id="catName" name="Name" value="@Model.EditingCategory.Name" />
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="catSlug">スラッグ</label>
+                            <input id="catSlug" name="Slug" class="mono" value="@Model.EditingCategory.Slug"
+                                   placeholder="空欄なら自動生成" />
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="catSort">並び順</label>
+                            <input id="catSort" name="SortOrder" type="number" value="@Model.EditingCategory.SortOrder" />
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="catColor">色</label>
+                        <input id="catColor" name="ColorHex" class="mono"
+                               value="@(string.IsNullOrEmpty(Model.EditingCategory.ColorHex) ? "#5B8DEF" : Model.EditingCategory.ColorHex)" />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="catDesc">説明</label>
+                        <textarea id="catDesc" name="Description" rows="2">@Model.EditingCategory.Description</textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">保存する</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    @* ---- タグ ---- *@
+    <div class="stack">
+        <div class="panel">
+            <div class="panel-head">
+                タグ (@Model.Tags.Count)
+                @if (Model.EditingTag.Id != 0)
+                {
+                    <a class="text-sm" asp-action="Index">新規追加に切り替え</a>
+                }
+            </div>
+            <div class="table-wrap" style="border:0;border-radius:0">
+                <table class="data">
+                    <thead>
+                        <tr><th>名称</th><th>スラッグ</th><th class="nowrap">記事数</th><th></th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var t in Model.Tags)
+                        {
+                            <tr>
+                                <td><a asp-action="Index" asp-route-editTag="@t.Id">#@t.Name</a></td>
+                                <td class="mono text-xs">@t.Slug</td>
+                                <td class="text-sm">@(Model.TagUsage.TryGetValue(t.Id, out var n) ? n : 0)</td>
+                                <td class="nowrap">
+                                    <form method="post" asp-action="DeleteTag" style="display:inline">
+                                        <input type="hidden" name="id" value="@t.Id" />
+                                        <button type="submit" class="btn btn-sm btn-ghost"
+                                                data-confirm="このタグを削除します。よろしいですか?">削除</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                        @if (Model.Tags.Count == 0)
+                        {
+                            <tr><td colspan="4" class="text-muted">タグがありません。</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-head">@(Model.EditingTag.Id == 0 ? "タグを追加" : "タグを編集")</div>
+            <div class="panel-body">
+                <form method="post" asp-action="SaveTag">
+                    <input type="hidden" name="Id" value="@Model.EditingTag.Id" />
+                    <div class="form-group">
+                        <label class="form-label" for="tagName">名称</label>
+                        <input id="tagName" name="Name" value="@Model.EditingTag.Name" />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="tagSlug">スラッグ</label>
+                        <input id="tagSlug" name="Slug" class="mono" value="@Model.EditingTag.Slug"
+                               placeholder="空欄なら自動生成" />
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">保存する</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

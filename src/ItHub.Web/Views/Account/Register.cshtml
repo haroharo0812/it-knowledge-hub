@@ -1,0 +1,50 @@
+@model RegisterViewModel
+<div class="page">
+    <div class="container" style="max-width:470px">
+        <h1>メンバー登録</h1>
+        <p class="text-muted text-sm">
+            登録者限定のナレッジと実績をご覧いただけます。費用はかかりません。
+        </p>
+
+        <form method="post" class="card">
+            <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+
+            <div class="form-group">
+                <label asp-for="Email" class="form-label">メールアドレス</label>
+                <input asp-for="Email" type="email" autocomplete="username" />
+                <span asp-validation-for="Email" class="field-error"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="DisplayName" class="form-label">表示名</label>
+                <input asp-for="DisplayName" autocomplete="nickname" />
+                <span asp-validation-for="DisplayName" class="field-error"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Company" class="form-label">会社名・組織名(任意)</label>
+                <input asp-for="Company" autocomplete="organization" />
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Password" class="form-label">パスワード</label>
+                <input asp-for="Password" type="password" autocomplete="new-password" />
+                <span class="form-hint">8文字以上。英字と数字を含めてください。</span>
+                <span asp-validation-for="Password" class="field-error"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="ConfirmPassword" class="form-label">パスワード(確認)</label>
+                <input asp-for="ConfirmPassword" type="password" autocomplete="new-password" />
+                <span asp-validation-for="ConfirmPassword" class="field-error"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">登録する</button>
+        </form>
+
+        <p class="text-xs text-faint" style="margin-top:1rem">
+            登録時にいただく情報は、登録者限定コンテンツの提供とご連絡にのみ利用します。
+            詳しくは<a asp-controller="Home" asp-action="Privacy">個人情報の取り扱い</a>をご覧ください。
+        </p>
+    </div>
+</div>

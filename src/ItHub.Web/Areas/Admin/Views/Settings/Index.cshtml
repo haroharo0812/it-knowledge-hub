@@ -1,0 +1,57 @@
+@model SettingsViewModel
+
+<div class="admin-head">
+    <div>
+        <h1>サイト設定</h1>
+        <p>公開サイトの表示文言です。保存すると次の表示から反映されます。</p>
+    </div>
+</div>
+
+<form method="post" asp-action="Save">
+    <div class="panel">
+        <div class="panel-head">表示文言</div>
+        <div class="panel-body">
+            @foreach (var s in Model.Settings)
+            {
+                var isLong = s.Value.Length > 60;
+                <div class="form-group">
+                    <label class="form-label" for="set-@s.Key">
+                        @s.Description
+                        <span class="text-xs text-faint mono" style="font-weight:400">(@s.Key)</span>
+                    </label>
+                    @if (isLong)
+                    {
+                        <textarea id="set-@s.Key" name="values[@s.Key]" rows="3">@s.Value</textarea>
+                    }
+                    else
+                    {
+                        <input id="set-@s.Key" name="values[@s.Key]" value="@s.Value" />
+                    }
+                    <span class="form-hint">最終更新 @Fmt.DateTime(s.UpdatedAt)</span>
+                </div>
+            }
+
+            @if (Model.Settings.Count == 0)
+            {
+                <p class="text-muted">設定項目がありません。</p>
+            }
+
+            <button type="submit" class="btn btn-primary">保存する</button>
+        </div>
+    </div>
+</form>
+
+<div class="panel" style="margin-top:1.4rem">
+    <div class="panel-head">この環境について</div>
+    <div class="panel-body">
+        <dl class="kv">
+            <dt>ランタイム</dt><dd class="mono text-sm">.NET @Environment.Version</dd>
+            <dt>ホスト名</dt><dd class="mono text-sm">@Environment.MachineName</dd>
+            <dt>タイムゾーン</dt><dd class="text-sm">@TimeZoneInfo.Local.DisplayName</dd>
+            <dt>現在時刻</dt><dd class="text-sm">@DateTime.Now.ToString("yyyy/MM/dd HH:mm:ss")</dd>
+        </dl>
+        <p class="text-xs text-faint" style="margin:.9rem 0 0">
+            日時はすべて UTC で保存し、表示のときにこのサーバーのローカル時刻へ変換しています。
+        </p>
+    </div>
+</div>

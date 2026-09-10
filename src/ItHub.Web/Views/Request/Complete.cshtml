@@ -1,0 +1,53 @@
+@model RequestCompleteViewModel
+
+<div class="page">
+    <div class="container" style="max-width:720px">
+        <div class="card" style="padding:2.2rem 2rem">
+            <div style="text-align:center">
+                <div style="font-size:2.4rem;line-height:1">✅</div>
+                <h1 style="margin:.8rem 0 .4rem">ご依頼を受け付けました</h1>
+                <p class="text-muted">@Model.ResponseNote</p>
+            </div>
+
+            <div class="keybox">
+                <div class="label">受付番号</div>
+                <div class="value">@Model.TicketNo</div>
+                <button type="button" class="btn btn-sm copy-btn" data-copy="@Model.TicketNo">コピー</button>
+            </div>
+
+            <div class="keybox" style="border-color:var(--accent)">
+                <div class="label">照会キー</div>
+                <div class="value">@Model.AccessKey</div>
+                <button type="button" class="btn btn-sm copy-btn" data-copy="@Model.AccessKey">コピー</button>
+            </div>
+
+            <div class="alert alert-warn" style="margin-top:1.4rem">
+                <b>照会キーはこの画面にしか表示されません。</b>
+                サイト側ではハッシュ化して保存しているため、管理者を含めて誰も元の値を確認できません。
+                必ず控えてから画面を閉じてください。紛失した場合は、受付番号を添えてご連絡いただければ再発行します。
+            </div>
+
+            <h2 style="font-size:1.05rem">この後の流れ</h2>
+            <ol class="text-sm text-muted" style="padding-left:1.3rem">
+                <li>内容を確認し、状態が「受付」から「内容確認中」へ変わります。</li>
+                <li>不明点があれば、チケット上で確認のご連絡をします。</li>
+                <li>受付番号と照会キーで、いつでも進捗を確認・追記できます。</li>
+            </ol>
+
+            <div class="row" style="justify-content:center;margin-top:1.6rem">
+                <a class="btn btn-primary" asp-controller="Track" asp-action="Index" asp-route-no="@Model.TicketNo">
+                    依頼状況の照会へ
+                </a>
+                <a class="btn btn-ghost" asp-controller="Home" asp-action="Index">トップへ戻る</a>
+            </div>
+        </div>
+
+        @if (!string.IsNullOrWhiteSpace(Model.RequesterEmail))
+        {
+            <p class="text-xs text-faint" style="text-align:center;margin-top:1.2rem">
+                ご入力いただいた連絡先: <span class="mono">@Model.RequesterEmail</span><br />
+                ※ このローカル検証環境ではメール送信は行っていません。実運用時は自動返信メールで同じ内容をお送りします。
+            </p>
+        }
+    </div>
+</div>
