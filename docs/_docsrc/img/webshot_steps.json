@@ -1,0 +1,570 @@
+{
+ "out": "C:/Users/HideoA/AppData/Local/Temp/dg-cech/hub/raw",
+ "width": 1440,
+ "height": 900,
+ "steps": [
+  {
+   "goto": "http://localhost:5392/"
+  },
+  {
+   "eval": "document.querySelectorAll('img').forEach(i=>{i.loading='eager';})"
+  },
+  {
+   "wait": 800
+  },
+  {
+   "shot": "p01_トップ",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5392/knowledge"
+  },
+  {
+   "eval": "document.querySelectorAll('img').forEach(i=>{i.loading='eager';})"
+  },
+  {
+   "wait": 800
+  },
+  {
+   "shot": "p02_ナレッジ一覧",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5392/knowledge?q=SQL&sort=popular"
+  },
+  {
+   "eval": "document.querySelectorAll('img').forEach(i=>{i.loading='eager';})"
+  },
+  {
+   "wait": 800
+  },
+  {
+   "shot": "p03_ナレッジ検索",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5392/knowledge/visibility-four-levels"
+  },
+  {
+   "eval": "document.querySelectorAll('img').forEach(i=>{i.loading='eager';})"
+  },
+  {
+   "wait": 800
+  },
+  {
+   "shot": "p04_記事本文",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5392/knowledge/copilot-rollout-lessons"
+  },
+  {
+   "eval": "document.querySelectorAll('img').forEach(i=>{i.loading='eager';})"
+  },
+  {
+   "wait": 800
+  },
+  {
+   "shot": "p05_登録者限定_未ログイン",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5392/s/AE72SPVHSWTJUD5UKYJR3U75NADCMTRS"
+  },
+  {
+   "eval": "document.querySelectorAll('img').forEach(i=>{i.loading='eager';})"
+  },
+  {
+   "wait": 800
+  },
+  {
+   "shot": "p06_共有リンク記事",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5392/knowledge/iaas-publish-checklist"
+  },
+  {
+   "eval": "document.querySelectorAll('img').forEach(i=>{i.loading='eager';})"
+  },
+  {
+   "wait": 800
+  },
+  {
+   "shot": "p07_リンク限定を直接開く_404",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5392/home/works"
+  },
+  {
+   "eval": "document.querySelectorAll('img').forEach(i=>{i.loading='eager';})"
+  },
+  {
+   "wait": 800
+  },
+  {
+   "shot": "p08_実績",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5392/home/about"
+  },
+  {
+   "eval": "document.querySelectorAll('img').forEach(i=>{i.loading='eager';})"
+  },
+  {
+   "wait": 800
+  },
+  {
+   "shot": "p09_プロフィール",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5392/request"
+  },
+  {
+   "eval": "document.querySelectorAll('img').forEach(i=>{i.loading='eager';})"
+  },
+  {
+   "wait": 800
+  },
+  {
+   "shot": "p10_依頼フォーム",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5392/track"
+  },
+  {
+   "eval": "document.querySelectorAll('img').forEach(i=>{i.loading='eager';})"
+  },
+  {
+   "wait": 800
+  },
+  {
+   "shot": "p11_進捗照会",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5392/home/privacy"
+  },
+  {
+   "eval": "document.querySelectorAll('img').forEach(i=>{i.loading='eager';})"
+  },
+  {
+   "wait": 800
+  },
+  {
+   "shot": "p12_個人情報の取り扱い",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5392/account/login"
+  },
+  {
+   "eval": "document.querySelectorAll('img').forEach(i=>{i.loading='eager';})"
+  },
+  {
+   "wait": 800
+  },
+  {
+   "shot": "p13_ログイン",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5392/account/register"
+  },
+  {
+   "eval": "document.querySelectorAll('img').forEach(i=>{i.loading='eager';})"
+  },
+  {
+   "wait": 800
+  },
+  {
+   "shot": "p14_メンバー登録",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5392/home/status/404"
+  },
+  {
+   "eval": "document.querySelectorAll('img').forEach(i=>{i.loading='eager';})"
+  },
+  {
+   "wait": 800
+  },
+  {
+   "shot": "p15_ステータス404",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5392/Admin"
+  },
+  {
+   "eval": "document.querySelectorAll('img').forEach(i=>{i.loading='eager';})"
+  },
+  {
+   "wait": 800
+  },
+  {
+   "shot": "p16_未ログインで管理画面",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5392/"
+  },
+  {
+   "eval": "document.querySelector('[data-theme-toggle]').click()"
+  },
+  {
+   "wait": 600
+  },
+  {
+   "shot": "p17_トップ_テーマ切替",
+   "full": false
+  },
+  {
+   "eval": "document.querySelector('[data-theme-toggle]').click()"
+  },
+  {
+   "goto": "http://localhost:5392/account/login"
+  },
+  {
+   "fill": "#Email",
+   "value": "member@localhost"
+  },
+  {
+   "fill": "#Password",
+   "value": "Member#2026"
+  },
+  {
+   "click": "form.card button[type=submit]"
+  },
+  {
+   "wait": 1000
+  },
+  {
+   "goto": "http://localhost:5392/knowledge/copilot-rollout-lessons"
+  },
+  {
+   "eval": "document.querySelectorAll('img').forEach(i=>{i.loading='eager';})"
+  },
+  {
+   "wait": 800
+  },
+  {
+   "shot": "m01_登録者限定_メンバー",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5392/knowledge"
+  },
+  {
+   "eval": "document.querySelectorAll('img').forEach(i=>{i.loading='eager';})"
+  },
+  {
+   "wait": 800
+  },
+  {
+   "shot": "m02_ナレッジ一覧_メンバー",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5392/Admin"
+  },
+  {
+   "eval": "document.querySelectorAll('img').forEach(i=>{i.loading='eager';})"
+  },
+  {
+   "wait": 800
+  },
+  {
+   "shot": "m03_メンバーで管理画面_拒否",
+   "full": true
+  },
+  {
+   "eval": "document.querySelector(\"form[action*='ogout' i]\").submit()"
+  },
+  {
+   "wait": 1000
+  },
+  {
+   "goto": "http://localhost:5392/account/login"
+  },
+  {
+   "fill": "#Email",
+   "value": "admin@localhost"
+  },
+  {
+   "fill": "#Password",
+   "value": "Admin#2026"
+  },
+  {
+   "click": "form.card button[type=submit]"
+  },
+  {
+   "wait": 1000
+  },
+  {
+   "goto": "http://localhost:5392/Admin"
+  },
+  {
+   "eval": "document.querySelectorAll('img').forEach(i=>{i.loading='eager';})"
+  },
+  {
+   "wait": 800
+  },
+  {
+   "shot": "a01_ダッシュボード",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5392/Admin/Tickets"
+  },
+  {
+   "eval": "document.querySelectorAll('img').forEach(i=>{i.loading='eager';})"
+  },
+  {
+   "wait": 800
+  },
+  {
+   "shot": "a02_チケット一覧",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5392/Admin/Tickets/Details/3"
+  },
+  {
+   "eval": "document.querySelectorAll('img').forEach(i=>{i.loading='eager';})"
+  },
+  {
+   "wait": 800
+  },
+  {
+   "shot": "a03_チケット詳細_返信待ち",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5392/Admin/Tickets/Details/1"
+  },
+  {
+   "eval": "document.querySelectorAll('img').forEach(i=>{i.loading='eager';})"
+  },
+  {
+   "wait": 800
+  },
+  {
+   "shot": "a04_チケット詳細_公開済み",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5392/Admin/Articles"
+  },
+  {
+   "eval": "document.querySelectorAll('img').forEach(i=>{i.loading='eager';})"
+  },
+  {
+   "wait": 800
+  },
+  {
+   "shot": "a05_記事一覧",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5392/Admin/Articles/Create"
+  },
+  {
+   "eval": "document.querySelectorAll('img').forEach(i=>{i.loading='eager';})"
+  },
+  {
+   "wait": 800
+  },
+  {
+   "shot": "a06_記事作成",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5392/Admin/Articles/Edit/4"
+  },
+  {
+   "eval": "document.querySelectorAll('img').forEach(i=>{i.loading='eager';})"
+  },
+  {
+   "wait": 800
+  },
+  {
+   "shot": "a07_記事編集_リンク限定",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5392/Admin/Taxonomy"
+  },
+  {
+   "eval": "document.querySelectorAll('img').forEach(i=>{i.loading='eager';})"
+  },
+  {
+   "wait": 800
+  },
+  {
+   "shot": "a08_カテゴリとタグ",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5392/Admin/Taxonomy?editCategory=1"
+  },
+  {
+   "eval": "document.querySelectorAll('img').forEach(i=>{i.loading='eager';})"
+  },
+  {
+   "wait": 800
+  },
+  {
+   "shot": "a09_カテゴリ編集",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5392/Admin/Offerings"
+  },
+  {
+   "eval": "document.querySelectorAll('img').forEach(i=>{i.loading='eager';})"
+  },
+  {
+   "wait": 800
+  },
+  {
+   "shot": "a10_提供メニュー",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5392/Admin/Offerings?edit=1"
+  },
+  {
+   "eval": "document.querySelectorAll('img').forEach(i=>{i.loading='eager';})"
+  },
+  {
+   "wait": 800
+  },
+  {
+   "shot": "a11_提供メニュー編集",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5392/Admin/Works"
+  },
+  {
+   "eval": "document.querySelectorAll('img').forEach(i=>{i.loading='eager';})"
+  },
+  {
+   "wait": 800
+  },
+  {
+   "shot": "a12_実績管理",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5392/Admin/Works?edit=1"
+  },
+  {
+   "eval": "document.querySelectorAll('img').forEach(i=>{i.loading='eager';})"
+  },
+  {
+   "wait": 800
+  },
+  {
+   "shot": "a13_実績編集",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5392/Admin/Skills"
+  },
+  {
+   "eval": "document.querySelectorAll('img').forEach(i=>{i.loading='eager';})"
+  },
+  {
+   "wait": 800
+  },
+  {
+   "shot": "a14_スキル",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5392/Admin/Skills?edit=1"
+  },
+  {
+   "eval": "document.querySelectorAll('img').forEach(i=>{i.loading='eager';})"
+  },
+  {
+   "wait": 800
+  },
+  {
+   "shot": "a15_スキル編集",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5392/Admin/Settings"
+  },
+  {
+   "eval": "document.querySelectorAll('img').forEach(i=>{i.loading='eager';})"
+  },
+  {
+   "wait": 800
+  },
+  {
+   "shot": "a16_サイト設定",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5392/Admin/Members"
+  },
+  {
+   "eval": "document.querySelectorAll('img').forEach(i=>{i.loading='eager';})"
+  },
+  {
+   "wait": 800
+  },
+  {
+   "shot": "a17_メンバー",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5392/Admin/Audit"
+  },
+  {
+   "eval": "document.querySelectorAll('img').forEach(i=>{i.loading='eager';})"
+  },
+  {
+   "wait": 800
+  },
+  {
+   "shot": "a18_操作履歴",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5392/knowledge/helpdesk-taxonomy-redesign"
+  },
+  {
+   "eval": "document.querySelectorAll('img').forEach(i=>{i.loading='eager';})"
+  },
+  {
+   "wait": 800
+  },
+  {
+   "shot": "a19_非公開下書き_管理者表示",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5392/knowledge/visibility-four-levels"
+  },
+  {
+   "eval": "document.querySelectorAll('img').forEach(i=>{i.loading='eager';})"
+  },
+  {
+   "wait": 800
+  },
+  {
+   "shot": "a20_記事本文_管理者表示",
+   "full": true
+  }
+ ]
+}

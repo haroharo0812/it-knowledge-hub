@@ -1,0 +1,3648 @@
+{
+ "system": "IT Knowledge Hub",
+ "doc": "システム仕様書",
+ "subtitle": "IT 全般の情報共有(ナレッジ記事)とお仕事依頼の受付(チケット)を 1 つにまとめた Web サイト。ASP.NET Core 10 + 専用 SQL Server インスタンス",
+ "out": "../システム仕様書.pdf",
+ "cover": [
+  [
+   "版数",
+   "第 1.0 版"
+  ],
+  [
+   "発行日",
+   "2026-10-25"
+  ],
+  [
+   "対象",
+   "IT Knowledge Hub(ItHub.Web、net10.0)"
+  ],
+  [
+   "動作環境",
+   "Windows ・ .NET 10 SDK ・ SQL Server LocalDB 専用インスタンス (localdb)\\ItHub ・ モダンブラウザー"
+  ]
+ ],
+ "chapters": [
+  {
+   "title": "システム概要",
+   "sections": [
+    {
+     "title": "目的と範囲",
+     "break": false,
+     "blocks": [
+      {
+       "p": "IT 情報共有(ナレッジ記事)とお仕事依頼の受付(チケット)を 1 サイトに統合し、「記事を読んだ人がそのまま相談に進める」導線を作る。中心的な関心事は、公開してよい情報とそうでない情報を取り違えずに扱うこと(公開範囲の設計)である。"
+      },
+      {
+       "items": [
+        [
+         "範囲",
+         "記事の公開範囲管理と閲覧、チケット発行・照会・対応、提供メニュー・実績・スキル・表示文言の管理、メンバー・ロール管理、監査ログ。"
+        ],
+        [
+         "対象外",
+         "メール送信、全文検索インデックス、クライアント側検証、利用者の削除、複数添付、画像アップロード、多言語、スケールアウト(単一ノード前提)。"
+        ],
+        [
+         "前提",
+         "ローカル検証は専用 LocalDB インスタンス (localdb)\\ItHub。IaaS では SQL Server Express / Standard の名前付きインスタンスへ接続文字列の差し替えで移行し、Production 環境で動かす。"
+        ]
+       ],
+       "head": "区分"
+      }
+     ]
+    },
+    {
+     "title": "利用者",
+     "break": false,
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "利用者",
+         "認証",
+         "権限"
+        ],
+        "widths": [
+         "28mm",
+         "56mm",
+         ""
+        ],
+        "rows": [
+         [
+          "訪問者",
+          "なし",
+          "公開記事、依頼発行"
+         ],
+         [
+          "依頼者",
+          "受付番号 + 照会キー(毎回検証)",
+          "自分のチケットの照会・追記・添付取得"
+         ],
+         [
+          "メンバー",
+          "Identity Cookie(ithub.auth)",
+          "登録者限定の記事・実績"
+         ],
+         [
+          "管理者",
+          "同上 + ロール Admin(ポリシー AdminOnly)",
+          "管理コンソール"
+         ]
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "システム構成",
+   "sections": [
+    {
+     "title": "構成図",
+     "break": false,
+     "blocks": [
+      {
+       "diagram": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 780 250' width='100%' font-family='Meiryo UI, sans-serif' font-size='11'>\n<defs><marker id='b' markerWidth='8' markerHeight='8' refX='7' refY='4' orient='auto'><path d='M0,0 L8,4 L0,8 z' fill='#52606d'/></marker></defs>\n<rect x='10' y='40' width='110' height='60' rx='6' fill='#eef3fb' stroke='#1e5aa8'/><text x='65' y='66' text-anchor='middle'>訪問者・依頼者</text><text x='65' y='84' text-anchor='middle'>メンバー・管理者</text>\n<rect x='150' y='15' width='430' height='225' rx='8' fill='#f7faf9' stroke='#1b7a5a'/><text x='162' y='34' font-weight='bold'>ItHub.Web(ASP.NET Core 10 MVC / Kestrel)</text>\n<rect x='165' y='45' width='195' height='90' rx='5' fill='#e4f2ed' stroke='#1b7a5a'/><text x='175' y='63'>Controllers(公開側)</text><text x='175' y='80'>Home / Knowledge / Request</text><text x='175' y='96'>Track / Account</text><text x='175' y='112'>Areas/Admin(11 コントローラー)</text><text x='175' y='128'>Views / ViewModels</text>\n<rect x='370' y='45' width='195' height='90' rx='5' fill='#e4f2ed' stroke='#1b7a5a'/><text x='380' y='63'>Services</text><text x='380' y='80'>VisibilityPolicy / ViewerContext</text><text x='380' y='96'>TicketService / TokenGenerator</text><text x='380' y='112'>MarkdownService / AttachmentStore</text><text x='380' y='128'>SiteSettings / Audit / Slugger / Fmt</text>\n<rect x='165' y='145' width='400' height='85' rx='5' fill='#e4f2ed' stroke='#1b7a5a'/><text x='175' y='163'>Data: AppDbContext(EF Core 10 + Identity)/ DbSeeder / Migrations</text><text x='175' y='181'>ミドルウェア: セキュリティヘッダー / StatusCodePages / RateLimiter</text><text x='175' y='199'>認証: ASP.NET Core Identity(Cookie ithub.auth)、ポリシー AdminOnly</text><text x='175' y='217'>Markdig 1.3.2(trusted / untrusted の 2 パイプライン)</text>\n<rect x='620' y='40' width='150' height='70' rx='6' fill='#eef3fb' stroke='#1e5aa8'/><text x='695' y='62' text-anchor='middle'>SQL Server LocalDB</text><text x='695' y='80' text-anchor='middle'>(localdb)\\ItHub</text><text x='695' y='98' text-anchor='middle'>ItHubDb(22 テーブル)</text>\n<rect x='620' y='140' width='150' height='60' rx='6' fill='#fff8e1' stroke='#d9a400'/><text x='695' y='164' text-anchor='middle'>App_Data/attachments</text><text x='695' y='182' text-anchor='middle'>添付の実体(GUID 名)</text>\n<line x1='120' y1='70' x2='148' y2='70' stroke='#52606d' marker-end='url(#b)'/><line x1='565' y1='75' x2='618' y2='75' stroke='#52606d' marker-end='url(#b)'/><line x1='565' y1='170' x2='618' y2='170' stroke='#52606d' marker-end='url(#b)'/>\n</svg>",
+       "cap": "システム構成",
+       "desc": "単一の ASP.NET Core アプリが公開側と管理コンソールを提供し、EF Core で専用 LocalDB インスタンスの ItHubDb を読み書きする。添付ファイルの実体は wwwroot の外の App_Data/attachments に保存する。"
+      }
+     ]
+    },
+    {
+     "title": "技術スタック",
+     "break": false,
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "区分",
+         "採用技術・版"
+        ],
+        "widths": [
+         "34mm",
+         ""
+        ],
+        "rows": [
+         [
+          "実行基盤",
+          ".NET 10(net10.0)"
+         ],
+         [
+          "Web",
+          "ASP.NET Core 10 MVC(Razor、サーバー描画)。自前の CSS / JS(ダーク / ライト対応)、外部 CDN なし"
+         ],
+         [
+          "データアクセス",
+          "EF Core 10.0.12(SqlServer、Design)。マイグレーション 1 本(InitialCreate)"
+         ],
+         [
+          "認証",
+          "Microsoft.AspNetCore.Identity.EntityFrameworkCore 10.0.12"
+         ],
+         [
+          "Markdown",
+          "Markdig 1.3.2"
+         ],
+         [
+          "依存の上書き",
+          "System.Security.Cryptography.Pkcs 10.0.13(推移的依存の脆弱性対策)"
+         ],
+         [
+          "テスト",
+          "xUnit 2.9.3、Microsoft.AspNetCore.Mvc.Testing 10.0.12、EF Core Sqlite 10.0.12、coverlet 6.0.4"
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "title": "フォルダー構成",
+     "break": false,
+     "blocks": [
+      {
+       "code": "it-knowledge-hub/\n├─ start.cmd / test.cmd / reset-db.cmd / stop-db.cmd\n├─ docs/  IT_Knowledge_Hub_設計書.html, IT_Knowledge_Hub_操作手順書.html\n├─ ItHub.slnx\n├─ src/ItHub.Web/\n│  ├─ Program.cs                 DI・Identity・レート制限・ヘッダー・ルート・起動時シード\n│  ├─ appsettings.json           接続文字列 / Seed / Storage / RateLimits\n│  ├─ Models/                    AppUser, Content(Article ほか), Ticket(ほか), Enums, DisplayNames\n│  ├─ Data/                      AppDbContext, DbSeeder, Migrations\n│  ├─ Services/                  VisibilityPolicy, ViewerContext, TicketService, TokenGenerator, MarkdownService,\n│  │                             AttachmentStore, SiteSettingsService, AuditService, Slugger, Fmt\n│  ├─ Controllers/               Home(+PublicControllerBase), Knowledge, Request, Track, Account\n│  ├─ Areas/Admin/               Controllers(AdminControllerBase, Dashboard, Tickets, Articles, Catalog, Operation), Views, ViewModels\n│  ├─ Views/, ViewModels/\n│  └─ wwwroot/css/site.css, js/site.js\n└─ tests/ItHub.Tests/            xUnit 110 件"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "機能仕様",
+   "sections": [
+    {
+     "title": "機能一覧",
+     "break": false,
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "ID",
+         "機能",
+         "実装",
+         "主な入力"
+        ],
+        "widths": [
+         "13mm",
+         "36mm",
+         "",
+         "40mm"
+        ],
+        "rows": [
+         [
+          "F-01",
+          "記事一覧・検索",
+          "KnowledgeController.Index / VisibilityPolicy.ListVisibleTo",
+          "q, category, tag, sort, page"
+         ],
+         [
+          "F-02",
+          "記事本文",
+          "KnowledgeController.Details / CanView / MarkdownService",
+          "slug"
+         ],
+         [
+          "F-03",
+          "共有リンク",
+          "KnowledgeController.Shared",
+          "token"
+         ],
+         [
+          "F-04",
+          "トップ・実績・プロフィール・個人情報",
+          "HomeController",
+          "―"
+         ],
+         [
+          "F-05",
+          "依頼チケット発行",
+          "RequestController.Index(POST) / TicketService.IssueAsync",
+          "RequestFormViewModel + 添付"
+         ],
+         [
+          "F-06",
+          "受付完了",
+          "RequestController.Complete(TempData で番号とキーを一度だけ表示)",
+          "―"
+         ],
+         [
+          "F-07",
+          "進捗照会",
+          "TrackController.Index(POST) / FindForRequesterAsync",
+          "ticketNo, accessKey"
+         ],
+         [
+          "F-08",
+          "依頼者の追記",
+          "TrackController.Comment",
+          "ticketNo, accessKey, newComment"
+         ],
+         [
+          "F-09",
+          "依頼者の添付取得",
+          "TrackController.Download",
+          "ticketNo, accessKey, attachmentId"
+         ],
+         [
+          "F-10",
+          "ログイン / 登録 / ログアウト",
+          "AccountController",
+          "Email, Password ほか"
+         ],
+         [
+          "A-01",
+          "ダッシュボード",
+          "Admin/DashboardController",
+          "―"
+         ],
+         [
+          "A-02",
+          "チケット一覧",
+          "Admin/TicketsController.Index",
+          "status, type, visibility, 未対応のみ, 検索"
+         ],
+         [
+          "A-03",
+          "状態変更",
+          "TicketsController.ChangeStatus / ChangeStatusAsync",
+          "id, to, note"
+         ],
+         [
+          "A-04",
+          "公開範囲切替",
+          "TicketsController.ChangeVisibility / ChangeVisibilityAsync",
+          "id, to, publicSummary"
+         ],
+         [
+          "A-05",
+          "返信・社内メモ",
+          "TicketsController.Comment",
+          "id, body, isInternal"
+         ],
+         [
+          "A-06",
+          "担当・優先度",
+          "TicketsController.Assign",
+          "id, assigneeId, priority"
+         ],
+         [
+          "A-07",
+          "照会キー再発行",
+          "TicketsController.ReissueKey / ReissueAccessKeyAsync",
+          "id"
+         ],
+         [
+          "A-08",
+          "添付取得(管理)",
+          "TicketsController.Download",
+          "id"
+         ],
+         [
+          "A-09",
+          "記事の作成・編集・削除",
+          "ArticlesController.Create/Edit/Save/Delete",
+          "ArticleEditViewModel"
+         ],
+         [
+          "A-10",
+          "共有 URL 再発行",
+          "ArticlesController.RegenerateToken",
+          "id"
+         ],
+         [
+          "A-11",
+          "カテゴリ / タグ",
+          "TaxonomyController",
+          "Category / Tag"
+         ],
+         [
+          "A-12",
+          "提供メニュー",
+          "OfferingsController",
+          "ServiceOffering"
+         ],
+         [
+          "A-13",
+          "実績",
+          "WorksController",
+          "WorkItem"
+         ],
+         [
+          "A-14",
+          "スキル",
+          "SkillsController",
+          "Skill"
+         ],
+         [
+          "A-15",
+          "サイト設定",
+          "SettingsController",
+          "values(キー→値)"
+         ],
+         [
+          "A-16",
+          "メンバー",
+          "MembersController.ToggleActive / SetRole",
+          "id, role, grant"
+         ],
+         [
+          "A-17",
+          "操作履歴",
+          "AuditController",
+          "action, take"
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "title": "チケット発行(TicketService.IssueAsync)",
+     "break": false,
+     "blocks": [
+      {
+       "ul": [
+        "受付番号の採番(NextTicketNoAsync): Serializable の明示トランザクションで TicketSequences(YearMonth)の LastNumber を +1 し、REQ-{yyyyMM}-{0000} を返す。月ごとに 1 から。",
+        "照会キー: 文字集合 23456789ABCDEFGHJKMNPQRSTUVWXYZ(31 文字)から RandomNumberGenerator で 16 文字を作り 4 桁ずつ区切る。保存は SHA-256(16 進小文字)のみ。",
+        "状態「受付」・公開範囲「非公開」で保存し、TicketEvents に created を記録。発行元 IP を保存。",
+        "添付は拡張子ホワイトリストと 20MB を検査し、App_Data/attachments に GUID 名で保存して TicketAttachments にメタ情報を記録。",
+        "自動投稿よけ(Website 欄)が埋まっていれば保存せず完了画面へ受け流す。レート制限 ticket-submit(IP ごとの固定ウィンドウ)。"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "照会と依頼者向け表示",
+     "break": false,
+     "blocks": [
+      {
+       "ul": [
+        "FindForRequesterAsync: 受付番号で検索し、入力キーを正規化(英数字以外除去・大文字化)してハッシュ化し固定時間比較。",
+        "照会画面は IsInternal=false のコメントと IsVisibleToRequester=true の履歴だけを表示(TrackController.Build)。",
+        "追記・添付取得のたびに番号とキーを再検証する(セッションに保存しない)。",
+        "照会失敗時はどちらが違うかを伝えない。レート制限 track-lookup。"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "状態遷移と公開範囲の変更",
+     "break": false,
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "現在",
+         "変更できる先"
+        ],
+        "widths": [
+         "30mm",
+         ""
+        ],
+        "rows": [
+         [
+          "受付",
+          "内容確認中 / 対応中 / お断り"
+         ],
+         [
+          "内容確認中",
+          "対応中 / 返信待ち / お断り"
+         ],
+         [
+          "対応中",
+          "返信待ち / 完了 / お断り"
+         ],
+         [
+          "返信待ち",
+          "対応中 / 完了 / お断り"
+         ],
+         [
+          "完了",
+          "クローズ / 対応中"
+         ],
+         [
+          "クローズ",
+          "対応中"
+         ],
+         [
+          "お断り",
+          "内容確認中"
+         ]
+        ]
+       }
+      },
+      {
+       "p": "AllowedTransitions を管理画面の選択肢とサーバー側検証の両方が参照する。完了・クローズ・お断りで ClosedAt を記録し、対応中へ戻すと解除する。変更は TicketEvents(status、依頼者に表示)と監査ログに残る。公開範囲を非公開以外にするときは PublicSummary 必須(ChangeVisibilityAsync で拒否)、変更は TicketEvents(visibility、依頼者に非表示)と監査ログに残る。"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "画面仕様",
+   "sections": [
+    {
+     "title": "画面一覧",
+     "break": false,
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "画面 ID",
+         "画面名",
+         "URL",
+         "ビュー"
+        ],
+        "widths": [
+         "16mm",
+         "40mm",
+         "54mm",
+         ""
+        ],
+        "rows": [
+         [
+          "P-01",
+          "トップ",
+          "/",
+          "Home/Index"
+         ],
+         [
+          "P-02",
+          "ナレッジ一覧",
+          "/knowledge",
+          "Knowledge/Index"
+         ],
+         [
+          "P-03",
+          "記事本文",
+          "/knowledge/{slug}",
+          "Knowledge/Details"
+         ],
+         [
+          "P-04",
+          "登録者限定の案内",
+          "/knowledge/{slug}(未ログイン)",
+          "Knowledge/MembersOnly"
+         ],
+         [
+          "P-05",
+          "共有リンク記事",
+          "/s/{token}",
+          "Knowledge/Details(共有)"
+         ],
+         [
+          "P-06",
+          "実績",
+          "/home/works",
+          "Home/Works"
+         ],
+         [
+          "P-07",
+          "プロフィール",
+          "/home/about",
+          "Home/About"
+         ],
+         [
+          "P-08",
+          "依頼フォーム",
+          "/request",
+          "Request/Index"
+         ],
+         [
+          "P-09",
+          "受付完了",
+          "/request/complete",
+          "Request/Complete"
+         ],
+         [
+          "P-10",
+          "依頼状況の照会",
+          "/track",
+          "Track/Index"
+         ],
+         [
+          "P-11",
+          "照会結果",
+          "/track(POST)",
+          "Track/Detail"
+         ],
+         [
+          "P-12",
+          "個人情報の取り扱い",
+          "/home/privacy",
+          "Home/Privacy"
+         ],
+         [
+          "P-13",
+          "ログイン",
+          "/account/login",
+          "Account/Login"
+         ],
+         [
+          "P-14",
+          "メンバー登録",
+          "/account/register",
+          "Account/Register"
+         ],
+         [
+          "P-15",
+          "権限がありません",
+          "/account/denied",
+          "Account/Denied"
+         ],
+         [
+          "P-16",
+          "ステータス(404 等)",
+          "/home/status/{code}",
+          "Home/Status"
+         ],
+         [
+          "P-17",
+          "エラー",
+          "/home/error",
+          "Home/Error"
+         ],
+         [
+          "A-01",
+          "ダッシュボード",
+          "/Admin",
+          "Admin/Dashboard/Index"
+         ],
+         [
+          "A-02",
+          "依頼チケット一覧",
+          "/Admin/Tickets",
+          "Admin/Tickets/Index"
+         ],
+         [
+          "A-03",
+          "チケット詳細",
+          "/Admin/Tickets/Details/{id}",
+          "Admin/Tickets/Details"
+         ],
+         [
+          "A-04",
+          "ナレッジ記事一覧",
+          "/Admin/Articles",
+          "Admin/Articles/Index"
+         ],
+         [
+          "A-05",
+          "記事の作成・編集",
+          "/Admin/Articles/Create, /Edit/{id}",
+          "Admin/Articles/Edit"
+         ],
+         [
+          "A-06",
+          "カテゴリ / タグ",
+          "/Admin/Taxonomy",
+          "Admin/Taxonomy/Index"
+         ],
+         [
+          "A-07",
+          "提供メニュー",
+          "/Admin/Offerings",
+          "Admin/Offerings/Index"
+         ],
+         [
+          "A-08",
+          "実績",
+          "/Admin/Works",
+          "Admin/Works/Index"
+         ],
+         [
+          "A-09",
+          "スキル",
+          "/Admin/Skills",
+          "Admin/Skills/Index"
+         ],
+         [
+          "A-10",
+          "サイト設定",
+          "/Admin/Settings",
+          "Admin/Settings/Index"
+         ],
+         [
+          "A-11",
+          "メンバー",
+          "/Admin/Members",
+          "Admin/Members/Index"
+         ],
+         [
+          "A-12",
+          "操作履歴",
+          "/Admin/Audit",
+          "Admin/Audit/Index"
+         ]
+        ]
+       }
+      },
+      {
+       "p": "共通: Views/Shared/_Layout(公開側)、Areas/Admin/Views/Shared/_AdminLayout(管理)、部分ビュー _ArticleCard、_Flash、_Pager。"
+      }
+     ]
+    },
+    {
+     "title": "入力検証",
+     "break": false,
+     "blocks": [
+      {
+       "ul": [
+        "検証はサーバー側のみ(DataAnnotations とサービス層)。エラー時はフォームを再描画する。",
+        "依頼フォーム: 件名・相談内容・お名前・メールアドレス必須、個人情報の同意必須、添付は拡張子 18 種(AttachmentStore.AllowedExtensions。設計書の「19 種」はコードと異なる)と 20MB。",
+        "登録: メール必須・一意、表示名、パスワード 8 文字以上(記号不要)と確認一致。",
+        "記事: タイトル・本文必須、スラッグは Slugger で正規化(一意)。",
+        "すべての POST に ValidateAntiForgeryToken(トークンなしは 400)。"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "データ仕様",
+   "sections": [
+    {
+     "title": "テーブル一覧",
+     "break": false,
+     "blocks": [
+      {
+       "p": "DB は ItHubDb(専用インスタンス (localdb)\\ItHub)。EF Core マイグレーション(InitialCreate)で作成し、起動時に自動適用する。下表の 21 テーブルに加え、EF Core の __EFMigrationsHistory がある。日時はすべて UTC で保存し、Article / Ticket / SiteSetting の UpdatedAt は SaveChanges で自動設定する。"
+      },
+      {
+       "table": {
+        "head": [
+         "No",
+         "テーブル",
+         "名称",
+         "列数"
+        ],
+        "widths": [
+         "10mm",
+         "46mm",
+         "",
+         "14mm"
+        ],
+        "rows": [
+         [
+          1,
+          "AspNetRoles",
+          "ロール(Identity)",
+          4
+         ],
+         [
+          2,
+          "AspNetUsers",
+          "利用者(Identity + AppUser)",
+          20
+         ],
+         [
+          3,
+          "AuditLogs",
+          "監査ログ",
+          7
+         ],
+         [
+          4,
+          "Categories",
+          "記事カテゴリ",
+          6
+         ],
+         [
+          5,
+          "ServiceOfferings",
+          "提供メニュー",
+          9
+         ],
+         [
+          6,
+          "SiteSettings",
+          "サイト設定(表示文言)",
+          4
+         ],
+         [
+          7,
+          "Skills",
+          "スキル",
+          6
+         ],
+         [
+          8,
+          "Tags",
+          "タグ",
+          3
+         ],
+         [
+          9,
+          "TicketSequences",
+          "受付番号の月次カウンタ",
+          2
+         ],
+         [
+          10,
+          "WorkItems",
+          "実績",
+          8
+         ],
+         [
+          11,
+          "AspNetRoleClaims",
+          "ロールのクレーム(Identity)",
+          4
+         ],
+         [
+          12,
+          "AspNetUserClaims",
+          "利用者のクレーム(Identity)",
+          4
+         ],
+         [
+          13,
+          "AspNetUserLogins",
+          "外部ログイン(Identity)",
+          4
+         ],
+         [
+          14,
+          "AspNetUserRoles",
+          "利用者とロールの対応(Identity)",
+          2
+         ],
+         [
+          15,
+          "AspNetUserTokens",
+          "利用者トークン(Identity)",
+          4
+         ],
+         [
+          16,
+          "Tickets",
+          "依頼チケット",
+          22
+         ],
+         [
+          17,
+          "Articles",
+          "ナレッジ記事",
+          15
+         ],
+         [
+          18,
+          "TicketAttachments",
+          "チケット添付ファイル",
+          8
+         ],
+         [
+          19,
+          "TicketComments",
+          "チケットのやり取り",
+          7
+         ],
+         [
+          20,
+          "TicketEvents",
+          "チケットの履歴",
+          7
+         ],
+         [
+          21,
+          "ArticleTags",
+          "記事とタグの対応",
+          2
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "title": "AspNetRoles(ロール(Identity))",
+     "break": false,
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "列名",
+         "型",
+         "NULL",
+         "キー",
+         "説明"
+        ],
+        "widths": [
+         "36mm",
+         "30mm",
+         "12mm",
+         "34mm",
+         ""
+        ],
+        "rows": [
+         [
+          "Id",
+          "nvarchar(450)",
+          "不可",
+          "PK",
+          "ロール ID"
+         ],
+         [
+          "Name",
+          "nvarchar(256)",
+          "可",
+          "",
+          "ロール名(Admin / Member)"
+         ],
+         [
+          "NormalizedName",
+          "nvarchar(256)",
+          "可",
+          "一意",
+          "正規化名"
+         ],
+         [
+          "ConcurrencyStamp",
+          "nvarchar(max)",
+          "可",
+          "",
+          "同時更新検知"
+         ]
+        ]
+       }
+      },
+      {
+       "table": {
+        "head": [
+         "種類",
+         "名前",
+         "列"
+        ],
+        "widths": [
+         "20mm",
+         "70mm",
+         ""
+        ],
+        "rows": [
+         [
+          "一意索引",
+          "RoleNameIndex",
+          "NormalizedName(条件 [NormalizedName] IS NOT NULL)"
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "title": "AspNetUsers(利用者(Identity + AppUser))",
+     "break": false,
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "列名",
+         "型",
+         "NULL",
+         "キー",
+         "説明"
+        ],
+        "widths": [
+         "36mm",
+         "30mm",
+         "12mm",
+         "34mm",
+         ""
+        ],
+        "rows": [
+         [
+          "Id",
+          "nvarchar(450)",
+          "不可",
+          "PK",
+          "利用者 ID(GUID 文字列)"
+         ],
+         [
+          "DisplayName",
+          "nvarchar(max)",
+          "不可",
+          "",
+          "表示名"
+         ],
+         [
+          "Company",
+          "nvarchar(max)",
+          "可",
+          "",
+          "会社名・組織名"
+         ],
+         [
+          "CreatedAt",
+          "datetime2",
+          "不可",
+          "",
+          "登録日時"
+         ],
+         [
+          "LastLoginAt",
+          "datetime2",
+          "可",
+          "",
+          "最終ログイン"
+         ],
+         [
+          "IsActive",
+          "bit",
+          "不可",
+          "",
+          "有効(無効だとログイン不可)"
+         ],
+         [
+          "UserName",
+          "nvarchar(256)",
+          "可",
+          "",
+          "ユーザー名(メールアドレス)"
+         ],
+         [
+          "NormalizedUserName",
+          "nvarchar(256)",
+          "可",
+          "一意",
+          "正規化ユーザー名"
+         ],
+         [
+          "Email",
+          "nvarchar(256)",
+          "可",
+          "",
+          "メールアドレス"
+         ],
+         [
+          "NormalizedEmail",
+          "nvarchar(256)",
+          "可",
+          "",
+          "正規化メール"
+         ],
+         [
+          "EmailConfirmed",
+          "bit",
+          "不可",
+          "",
+          "メール確認済み(本システムでは確認しない)"
+         ],
+         [
+          "PasswordHash",
+          "nvarchar(max)",
+          "可",
+          "",
+          "パスワードハッシュ(Identity 標準)"
+         ],
+         [
+          "SecurityStamp",
+          "nvarchar(max)",
+          "可",
+          "",
+          "セキュリティスタンプ"
+         ],
+         [
+          "ConcurrencyStamp",
+          "nvarchar(max)",
+          "可",
+          "",
+          "同時更新検知"
+         ],
+         [
+          "PhoneNumber",
+          "nvarchar(max)",
+          "可",
+          "",
+          "電話番号(未使用)"
+         ],
+         [
+          "PhoneNumberConfirmed",
+          "bit",
+          "不可",
+          "",
+          "電話確認済み"
+         ],
+         [
+          "TwoFactorEnabled",
+          "bit",
+          "不可",
+          "",
+          "二要素認証(未使用)"
+         ],
+         [
+          "LockoutEnd",
+          "datetimeoffset",
+          "可",
+          "",
+          "ロックアウト終了日時"
+         ],
+         [
+          "LockoutEnabled",
+          "bit",
+          "不可",
+          "",
+          "ロックアウト有効"
+         ],
+         [
+          "AccessFailedCount",
+          "int",
+          "不可",
+          "",
+          "連続失敗回数(10 回でロック)"
+         ]
+        ]
+       }
+      },
+      {
+       "table": {
+        "head": [
+         "種類",
+         "名前",
+         "列"
+        ],
+        "widths": [
+         "20mm",
+         "70mm",
+         ""
+        ],
+        "rows": [
+         [
+          "索引",
+          "EmailIndex",
+          "NormalizedEmail"
+         ],
+         [
+          "一意索引",
+          "UserNameIndex",
+          "NormalizedUserName(条件 [NormalizedUserName] IS NOT NULL)"
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "title": "AuditLogs(監査ログ)",
+     "break": false,
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "列名",
+         "型",
+         "NULL",
+         "キー",
+         "説明"
+        ],
+        "widths": [
+         "36mm",
+         "30mm",
+         "12mm",
+         "34mm",
+         ""
+        ],
+        "rows": [
+         [
+          "Id",
+          "bigint IDENTITY",
+          "不可",
+          "PK",
+          "ID"
+         ],
+         [
+          "ActorName",
+          "nvarchar(80)",
+          "可",
+          "",
+          "実行者"
+         ],
+         [
+          "Action",
+          "nvarchar(40)",
+          "不可",
+          "",
+          "操作種別(例 ticket.status、ticket.visibility)"
+         ],
+         [
+          "EntityType",
+          "nvarchar(40)",
+          "不可",
+          "",
+          "対象の種類"
+         ],
+         [
+          "EntityId",
+          "nvarchar(40)",
+          "可",
+          "",
+          "対象の ID"
+         ],
+         [
+          "Detail",
+          "nvarchar(600)",
+          "可",
+          "",
+          "内容(例 Private -> Public)"
+         ],
+         [
+          "CreatedAt",
+          "datetime2",
+          "不可",
+          "",
+          "作成日時(UTC)"
+         ]
+        ]
+       }
+      },
+      {
+       "table": {
+        "head": [
+         "種類",
+         "名前",
+         "列"
+        ],
+        "widths": [
+         "20mm",
+         "70mm",
+         ""
+        ],
+        "rows": [
+         [
+          "索引",
+          "IX_AuditLogs_CreatedAt",
+          "CreatedAt"
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "title": "Categories(記事カテゴリ)",
+     "break": false,
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "列名",
+         "型",
+         "NULL",
+         "キー",
+         "説明"
+        ],
+        "widths": [
+         "36mm",
+         "30mm",
+         "12mm",
+         "34mm",
+         ""
+        ],
+        "rows": [
+         [
+          "Id",
+          "int IDENTITY",
+          "不可",
+          "PK",
+          "ID"
+         ],
+         [
+          "Name",
+          "nvarchar(60)",
+          "不可",
+          "",
+          "名称"
+         ],
+         [
+          "Slug",
+          "nvarchar(60)",
+          "不可",
+          "一意",
+          "URL 用の識別子(一意)"
+         ],
+         [
+          "Description",
+          "nvarchar(300)",
+          "可",
+          "",
+          "説明"
+         ],
+         [
+          "ColorHex",
+          "nvarchar(7)",
+          "不可",
+          "",
+          "アクセントカラー(#RRGGBB)。一覧の色分けに使う。"
+         ],
+         [
+          "SortOrder",
+          "int",
+          "不可",
+          "",
+          "並び順"
+         ]
+        ]
+       }
+      },
+      {
+       "table": {
+        "head": [
+         "種類",
+         "名前",
+         "列"
+        ],
+        "widths": [
+         "20mm",
+         "70mm",
+         ""
+        ],
+        "rows": [
+         [
+          "一意索引",
+          "IX_Categories_Slug",
+          "Slug"
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "title": "ServiceOfferings(提供メニュー)",
+     "break": false,
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "列名",
+         "型",
+         "NULL",
+         "キー",
+         "説明"
+        ],
+        "widths": [
+         "36mm",
+         "30mm",
+         "12mm",
+         "34mm",
+         ""
+        ],
+        "rows": [
+         [
+          "Id",
+          "int IDENTITY",
+          "不可",
+          "PK",
+          "ID"
+         ],
+         [
+          "Title",
+          "nvarchar(80)",
+          "不可",
+          "",
+          "タイトル"
+         ],
+         [
+          "Description",
+          "nvarchar(600)",
+          "不可",
+          "",
+          "説明"
+         ],
+         [
+          "PriceNote",
+          "nvarchar(60)",
+          "可",
+          "",
+          "目安価格の表示文字列(例: 5万円〜 / 応相談)。"
+         ],
+         [
+          "LeadTimeNote",
+          "nvarchar(60)",
+          "可",
+          "",
+          "目安期間の表示文字列(例: 2〜4週間)。"
+         ],
+         [
+          "Icon",
+          "nvarchar(8)",
+          "不可",
+          "",
+          "カード左上に出す絵文字またはアイコン文字。"
+         ],
+         [
+          "DefaultRequestType",
+          "int",
+          "不可",
+          "",
+          "依頼フォームで既定にする依頼種別"
+         ],
+         [
+          "SortOrder",
+          "int",
+          "不可",
+          "",
+          "並び順"
+         ],
+         [
+          "IsActive",
+          "bit",
+          "不可",
+          "",
+          "表示する / 有効"
+         ]
+        ]
+       }
+      },
+      {
+       "table": {
+        "head": [
+         "種類",
+         "名前",
+         "列"
+        ],
+        "widths": [
+         "20mm",
+         "70mm",
+         ""
+        ],
+        "rows": [
+         [
+          "索引",
+          "IX_ServiceOfferings_SortOrder",
+          "SortOrder"
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "title": "SiteSettings(サイト設定(表示文言))",
+     "break": false,
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "列名",
+         "型",
+         "NULL",
+         "キー",
+         "説明"
+        ],
+        "widths": [
+         "36mm",
+         "30mm",
+         "12mm",
+         "34mm",
+         ""
+        ],
+        "rows": [
+         [
+          "Key",
+          "nvarchar(60)",
+          "不可",
+          "PK",
+          "設定キー(主キー)"
+         ],
+         [
+          "Value",
+          "nvarchar(2000)",
+          "不可",
+          "",
+          "表示文言"
+         ],
+         [
+          "Description",
+          "nvarchar(200)",
+          "可",
+          "",
+          "説明"
+         ],
+         [
+          "UpdatedAt",
+          "datetime2",
+          "不可",
+          "",
+          "更新日時(UTC)"
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "title": "Skills(スキル)",
+     "break": false,
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "列名",
+         "型",
+         "NULL",
+         "キー",
+         "説明"
+        ],
+        "widths": [
+         "36mm",
+         "30mm",
+         "12mm",
+         "34mm",
+         ""
+        ],
+        "rows": [
+         [
+          "Id",
+          "int IDENTITY",
+          "不可",
+          "PK",
+          "ID"
+         ],
+         [
+          "Category",
+          "nvarchar(40)",
+          "不可",
+          "",
+          "分類"
+         ],
+         [
+          "Name",
+          "nvarchar(60)",
+          "不可",
+          "",
+          "名称"
+         ],
+         [
+          "Level",
+          "int",
+          "不可",
+          "",
+          "習熟度 1〜5。"
+         ],
+         [
+          "Note",
+          "nvarchar(200)",
+          "可",
+          "",
+          "補足"
+         ],
+         [
+          "SortOrder",
+          "int",
+          "不可",
+          "",
+          "並び順"
+         ]
+        ]
+       }
+      },
+      {
+       "table": {
+        "head": [
+         "種類",
+         "名前",
+         "列"
+        ],
+        "widths": [
+         "20mm",
+         "70mm",
+         ""
+        ],
+        "rows": [
+         [
+          "索引",
+          "IX_Skills_SortOrder",
+          "SortOrder"
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "title": "Tags(タグ)",
+     "break": false,
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "列名",
+         "型",
+         "NULL",
+         "キー",
+         "説明"
+        ],
+        "widths": [
+         "36mm",
+         "30mm",
+         "12mm",
+         "34mm",
+         ""
+        ],
+        "rows": [
+         [
+          "Id",
+          "int IDENTITY",
+          "不可",
+          "PK",
+          "ID"
+         ],
+         [
+          "Name",
+          "nvarchar(40)",
+          "不可",
+          "",
+          "名称"
+         ],
+         [
+          "Slug",
+          "nvarchar(40)",
+          "不可",
+          "一意",
+          "URL 用の識別子(一意)"
+         ]
+        ]
+       }
+      },
+      {
+       "table": {
+        "head": [
+         "種類",
+         "名前",
+         "列"
+        ],
+        "widths": [
+         "20mm",
+         "70mm",
+         ""
+        ],
+        "rows": [
+         [
+          "一意索引",
+          "IX_Tags_Slug",
+          "Slug"
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "title": "TicketSequences(受付番号の月次カウンタ)",
+     "break": false,
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "列名",
+         "型",
+         "NULL",
+         "キー",
+         "説明"
+        ],
+        "widths": [
+         "36mm",
+         "30mm",
+         "12mm",
+         "34mm",
+         ""
+        ],
+        "rows": [
+         [
+          "YearMonth",
+          "nvarchar(6)",
+          "不可",
+          "PK",
+          "yyyyMM。"
+         ],
+         [
+          "LastNumber",
+          "int",
+          "不可",
+          "",
+          "その月の最終番号"
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "title": "WorkItems(実績)",
+     "break": false,
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "列名",
+         "型",
+         "NULL",
+         "キー",
+         "説明"
+        ],
+        "widths": [
+         "36mm",
+         "30mm",
+         "12mm",
+         "34mm",
+         ""
+        ],
+        "rows": [
+         [
+          "Id",
+          "int IDENTITY",
+          "不可",
+          "PK",
+          "ID"
+         ],
+         [
+          "Title",
+          "nvarchar(160)",
+          "不可",
+          "",
+          "タイトル"
+         ],
+         [
+          "ClientLabel",
+          "nvarchar(120)",
+          "可",
+          "",
+          "顧客名。伏せる場合は「製造業A社」のように匿名化して入れる。"
+         ],
+         [
+          "Period",
+          "nvarchar(60)",
+          "可",
+          "",
+          "期間"
+         ],
+         [
+          "Summary",
+          "nvarchar(800)",
+          "不可",
+          "",
+          "概要"
+         ],
+         [
+          "Technologies",
+          "nvarchar(300)",
+          "可",
+          "",
+          "使用技術。カンマ区切りで保持する。"
+         ],
+         [
+          "Visibility",
+          "int",
+          "不可",
+          "",
+          "公開範囲"
+         ],
+         [
+          "SortOrder",
+          "int",
+          "不可",
+          "",
+          "並び順"
+         ]
+        ]
+       }
+      },
+      {
+       "table": {
+        "head": [
+         "種類",
+         "名前",
+         "列"
+        ],
+        "widths": [
+         "20mm",
+         "70mm",
+         ""
+        ],
+        "rows": [
+         [
+          "索引",
+          "IX_WorkItems_Visibility_SortOrder",
+          "Visibility, SortOrder"
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "title": "AspNetRoleClaims(ロールのクレーム(Identity))",
+     "break": false,
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "列名",
+         "型",
+         "NULL",
+         "キー",
+         "説明"
+        ],
+        "widths": [
+         "36mm",
+         "30mm",
+         "12mm",
+         "34mm",
+         ""
+        ],
+        "rows": [
+         [
+          "Id",
+          "int IDENTITY",
+          "不可",
+          "PK",
+          "ID"
+         ],
+         [
+          "RoleId",
+          "nvarchar(450)",
+          "不可",
+          "FK→AspNetRoles(Cascade)",
+          "ロール"
+         ],
+         [
+          "ClaimType",
+          "nvarchar(max)",
+          "可",
+          "",
+          "クレーム種別"
+         ],
+         [
+          "ClaimValue",
+          "nvarchar(max)",
+          "可",
+          "",
+          "クレーム値"
+         ]
+        ]
+       }
+      },
+      {
+       "table": {
+        "head": [
+         "種類",
+         "名前",
+         "列"
+        ],
+        "widths": [
+         "20mm",
+         "70mm",
+         ""
+        ],
+        "rows": [
+         [
+          "索引",
+          "IX_AspNetRoleClaims_RoleId",
+          "RoleId"
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "title": "AspNetUserClaims(利用者のクレーム(Identity))",
+     "break": false,
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "列名",
+         "型",
+         "NULL",
+         "キー",
+         "説明"
+        ],
+        "widths": [
+         "36mm",
+         "30mm",
+         "12mm",
+         "34mm",
+         ""
+        ],
+        "rows": [
+         [
+          "Id",
+          "int IDENTITY",
+          "不可",
+          "PK",
+          "ID"
+         ],
+         [
+          "UserId",
+          "nvarchar(450)",
+          "不可",
+          "FK→AspNetUsers(Cascade)",
+          "利用者"
+         ],
+         [
+          "ClaimType",
+          "nvarchar(max)",
+          "可",
+          "",
+          "クレーム種別"
+         ],
+         [
+          "ClaimValue",
+          "nvarchar(max)",
+          "可",
+          "",
+          "クレーム値"
+         ]
+        ]
+       }
+      },
+      {
+       "table": {
+        "head": [
+         "種類",
+         "名前",
+         "列"
+        ],
+        "widths": [
+         "20mm",
+         "70mm",
+         ""
+        ],
+        "rows": [
+         [
+          "索引",
+          "IX_AspNetUserClaims_UserId",
+          "UserId"
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "title": "AspNetUserLogins(外部ログイン(Identity))",
+     "break": false,
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "列名",
+         "型",
+         "NULL",
+         "キー",
+         "説明"
+        ],
+        "widths": [
+         "36mm",
+         "30mm",
+         "12mm",
+         "34mm",
+         ""
+        ],
+        "rows": [
+         [
+          "LoginProvider",
+          "nvarchar(450)",
+          "不可",
+          "PK",
+          "外部ログインのプロバイダー(未使用)"
+         ],
+         [
+          "ProviderKey",
+          "nvarchar(450)",
+          "不可",
+          "PK",
+          "プロバイダー側キー"
+         ],
+         [
+          "ProviderDisplayName",
+          "nvarchar(max)",
+          "可",
+          "",
+          "表示名"
+         ],
+         [
+          "UserId",
+          "nvarchar(450)",
+          "不可",
+          "FK→AspNetUsers(Cascade)",
+          "利用者"
+         ]
+        ]
+       }
+      },
+      {
+       "table": {
+        "head": [
+         "種類",
+         "名前",
+         "列"
+        ],
+        "widths": [
+         "20mm",
+         "70mm",
+         ""
+        ],
+        "rows": [
+         [
+          "索引",
+          "IX_AspNetUserLogins_UserId",
+          "UserId"
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "title": "AspNetUserRoles(利用者とロールの対応(Identity))",
+     "break": false,
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "列名",
+         "型",
+         "NULL",
+         "キー",
+         "説明"
+        ],
+        "widths": [
+         "36mm",
+         "30mm",
+         "12mm",
+         "34mm",
+         ""
+        ],
+        "rows": [
+         [
+          "UserId",
+          "nvarchar(450)",
+          "不可",
+          "PK FK→AspNetUsers(Cascade)",
+          "利用者"
+         ],
+         [
+          "RoleId",
+          "nvarchar(450)",
+          "不可",
+          "PK FK→AspNetRoles(Cascade)",
+          "ロール"
+         ]
+        ]
+       }
+      },
+      {
+       "table": {
+        "head": [
+         "種類",
+         "名前",
+         "列"
+        ],
+        "widths": [
+         "20mm",
+         "70mm",
+         ""
+        ],
+        "rows": [
+         [
+          "索引",
+          "IX_AspNetUserRoles_RoleId",
+          "RoleId"
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "title": "AspNetUserTokens(利用者トークン(Identity))",
+     "break": false,
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "列名",
+         "型",
+         "NULL",
+         "キー",
+         "説明"
+        ],
+        "widths": [
+         "36mm",
+         "30mm",
+         "12mm",
+         "34mm",
+         ""
+        ],
+        "rows": [
+         [
+          "UserId",
+          "nvarchar(450)",
+          "不可",
+          "PK FK→AspNetUsers(Cascade)",
+          "利用者"
+         ],
+         [
+          "LoginProvider",
+          "nvarchar(450)",
+          "不可",
+          "PK",
+          "プロバイダー"
+         ],
+         [
+          "Name",
+          "nvarchar(450)",
+          "不可",
+          "PK",
+          "トークン名"
+         ],
+         [
+          "Value",
+          "nvarchar(max)",
+          "可",
+          "",
+          "値"
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "title": "Tickets(依頼チケット)",
+     "break": false,
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "列名",
+         "型",
+         "NULL",
+         "キー",
+         "説明"
+        ],
+        "widths": [
+         "36mm",
+         "30mm",
+         "12mm",
+         "34mm",
+         ""
+        ],
+        "rows": [
+         [
+          "Id",
+          "int IDENTITY",
+          "不可",
+          "PK",
+          "ID"
+         ],
+         [
+          "TicketNo",
+          "nvarchar(20)",
+          "不可",
+          "一意",
+          "受付番号。REQ-YYYYMM-0001 形式で月ごとに採番する。"
+         ],
+         [
+          "Title",
+          "nvarchar(160)",
+          "不可",
+          "",
+          "件名"
+         ],
+         [
+          "Body",
+          "nvarchar(max)",
+          "不可",
+          "",
+          "相談内容"
+         ],
+         [
+          "RequestType",
+          "int",
+          "不可",
+          "",
+          "0 相談 / 1 見積 / 2 開発 / 3 調査 / 4 研修 / 9 その他"
+         ],
+         [
+          "Status",
+          "int",
+          "不可",
+          "",
+          "0 受付 / 1 内容確認中 / 2 対応中 / 3 返信待ち / 4 完了 / 5 クローズ / 6 お断り"
+         ],
+         [
+          "Priority",
+          "int",
+          "不可",
+          "",
+          "0 低 / 1 中 / 2 高 / 3 緊急"
+         ],
+         [
+          "RequesterName",
+          "nvarchar(80)",
+          "不可",
+          "",
+          "依頼者名(個人情報。公開側に出さない)"
+         ],
+         [
+          "RequesterEmail",
+          "nvarchar(200)",
+          "不可",
+          "",
+          "メール(個人情報)"
+         ],
+         [
+          "RequesterCompany",
+          "nvarchar(120)",
+          "可",
+          "",
+          "会社名(個人情報)"
+         ],
+         [
+          "RequesterPhone",
+          "nvarchar(40)",
+          "可",
+          "",
+          "電話(個人情報)"
+         ],
+         [
+          "BudgetNote",
+          "nvarchar(60)",
+          "可",
+          "",
+          "希望予算の表示文字列(例: 30万円程度)。"
+         ],
+         [
+          "DesiredDate",
+          "datetime2",
+          "可",
+          "",
+          "希望納期。"
+         ],
+         [
+          "AccessKeyHash",
+          "nvarchar(64)",
+          "不可",
+          "",
+          "照会キーのSHA-256ハッシュ。平文は発行時に一度だけ依頼者へ表示する。"
+         ],
+         [
+          "OwnerUserId",
+          "nvarchar(450)",
+          "可",
+          "FK→AspNetUsers(NoAction)",
+          "ログイン中に発行された場合の紐づけ先ユーザー。"
+         ],
+         [
+          "AssigneeId",
+          "nvarchar(450)",
+          "可",
+          "FK→AspNetUsers(NoAction)",
+          "担当者(管理者)。"
+         ],
+         [
+          "Visibility",
+          "int",
+          "不可",
+          "",
+          "公開範囲。既定は非公開。管理者が実績として公開に切り替えられる。"
+         ],
+         [
+          "PublicSummary",
+          "nvarchar(600)",
+          "可",
+          "",
+          "公開時に外部へ見せる要約。個人情報を含めないための別項目。"
+         ],
+         [
+          "CreatedAt",
+          "datetime2",
+          "不可",
+          "",
+          "受付日時(UTC)"
+         ],
+         [
+          "UpdatedAt",
+          "datetime2",
+          "不可",
+          "",
+          "更新日時(UTC)"
+         ],
+         [
+          "ClosedAt",
+          "datetime2",
+          "可",
+          "",
+          "完了・クローズ・お断りにした日時"
+         ],
+         [
+          "SourceIp",
+          "nvarchar(64)",
+          "可",
+          "",
+          "発行元IP(不正投稿の追跡用。個人情報として非公開扱い)。"
+         ]
+        ]
+       }
+      },
+      {
+       "table": {
+        "head": [
+         "種類",
+         "名前",
+         "列"
+        ],
+        "widths": [
+         "20mm",
+         "70mm",
+         ""
+        ],
+        "rows": [
+         [
+          "索引",
+          "IX_Tickets_AssigneeId",
+          "AssigneeId"
+         ],
+         [
+          "索引",
+          "IX_Tickets_OwnerUserId",
+          "OwnerUserId"
+         ],
+         [
+          "索引",
+          "IX_Tickets_RequesterEmail",
+          "RequesterEmail"
+         ],
+         [
+          "索引",
+          "IX_Tickets_Status_CreatedAt",
+          "Status, CreatedAt"
+         ],
+         [
+          "一意索引",
+          "IX_Tickets_TicketNo",
+          "TicketNo"
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "title": "Articles(ナレッジ記事)",
+     "break": false,
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "列名",
+         "型",
+         "NULL",
+         "キー",
+         "説明"
+        ],
+        "widths": [
+         "36mm",
+         "30mm",
+         "12mm",
+         "34mm",
+         ""
+        ],
+        "rows": [
+         [
+          "Id",
+          "int IDENTITY",
+          "不可",
+          "PK",
+          "ID"
+         ],
+         [
+          "Title",
+          "nvarchar(160)",
+          "不可",
+          "",
+          "タイトル"
+         ],
+         [
+          "Slug",
+          "nvarchar(160)",
+          "不可",
+          "一意",
+          "URLに使う識別子。公開記事の恒久URLとなるため一意。"
+         ],
+         [
+          "Summary",
+          "nvarchar(400)",
+          "可",
+          "",
+          "一覧カードと検索結果の要約。未入力なら本文の冒頭"
+         ],
+         [
+          "Body",
+          "nvarchar(max)",
+          "不可",
+          "",
+          "Markdown原文。表示時にHTMLへ変換する。"
+         ],
+         [
+          "Visibility",
+          "int",
+          "不可",
+          "",
+          "公開範囲(0 公開 / 1 リンク限定 / 2 登録者限定 / 3 非公開)"
+         ],
+         [
+          "Status",
+          "int",
+          "不可",
+          "",
+          "公開状態(0 下書き / 1 公開中 / 2 アーカイブ)"
+         ],
+         [
+          "ShareToken",
+          "nvarchar(64)",
+          "不可",
+          "",
+          "リンク限定公開のときに使う共有トークン。再発行で失効させられる。"
+         ],
+         [
+          "CategoryId",
+          "int",
+          "可",
+          "FK→Categories(SetNull)",
+          "カテゴリ。削除時は SET NULL"
+         ],
+         [
+          "AuthorId",
+          "nvarchar(450)",
+          "可",
+          "FK→AspNetUsers(SetNull)",
+          "執筆者"
+         ],
+         [
+          "CreatedAt",
+          "datetime2",
+          "不可",
+          "",
+          "作成日時(UTC)"
+         ],
+         [
+          "UpdatedAt",
+          "datetime2",
+          "不可",
+          "",
+          "更新日時(UTC、SaveChanges で自動更新)"
+         ],
+         [
+          "PublishedAt",
+          "datetime2",
+          "可",
+          "",
+          "初めて公開中にした日時"
+         ],
+         [
+          "ViewCount",
+          "int",
+          "不可",
+          "",
+          "閲覧数(本文表示時に直接 UPDATE で加算)"
+         ],
+         [
+          "IsPinned",
+          "bit",
+          "不可",
+          "",
+          "一覧の先頭に固定"
+         ]
+        ]
+       }
+      },
+      {
+       "table": {
+        "head": [
+         "種類",
+         "名前",
+         "列"
+        ],
+        "widths": [
+         "20mm",
+         "70mm",
+         ""
+        ],
+        "rows": [
+         [
+          "索引",
+          "IX_Articles_AuthorId",
+          "AuthorId"
+         ],
+         [
+          "索引",
+          "IX_Articles_CategoryId",
+          "CategoryId"
+         ],
+         [
+          "索引",
+          "IX_Articles_ShareToken",
+          "ShareToken"
+         ],
+         [
+          "一意索引",
+          "IX_Articles_Slug",
+          "Slug"
+         ],
+         [
+          "索引",
+          "IX_Articles_Status_Visibility_PublishedAt",
+          "Status, Visibility, PublishedAt"
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "title": "TicketAttachments(チケット添付ファイル)",
+     "break": false,
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "列名",
+         "型",
+         "NULL",
+         "キー",
+         "説明"
+        ],
+        "widths": [
+         "36mm",
+         "30mm",
+         "12mm",
+         "34mm",
+         ""
+        ],
+        "rows": [
+         [
+          "Id",
+          "int IDENTITY",
+          "不可",
+          "PK",
+          "ID"
+         ],
+         [
+          "TicketId",
+          "int",
+          "不可",
+          "FK→Tickets(Cascade)",
+          "チケット"
+         ],
+         [
+          "FileName",
+          "nvarchar(200)",
+          "不可",
+          "",
+          "元のファイル名"
+         ],
+         [
+          "StoredName",
+          "nvarchar(80)",
+          "不可",
+          "",
+          "ディスク上の保存名(GUID)。"
+         ],
+         [
+          "ContentType",
+          "nvarchar(120)",
+          "不可",
+          "",
+          "MIME 種別"
+         ],
+         [
+          "Size",
+          "bigint",
+          "不可",
+          "",
+          "バイト数"
+         ],
+         [
+          "IsInternal",
+          "bit",
+          "不可",
+          "",
+          "true の添付は依頼者の照会画面に出さず、依頼者側からダウンロードできない"
+         ],
+         [
+          "CreatedAt",
+          "datetime2",
+          "不可",
+          "",
+          "作成日時(UTC)"
+         ]
+        ]
+       }
+      },
+      {
+       "table": {
+        "head": [
+         "種類",
+         "名前",
+         "列"
+        ],
+        "widths": [
+         "20mm",
+         "70mm",
+         ""
+        ],
+        "rows": [
+         [
+          "索引",
+          "IX_TicketAttachments_TicketId",
+          "TicketId"
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "title": "TicketComments(チケットのやり取り)",
+     "break": false,
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "列名",
+         "型",
+         "NULL",
+         "キー",
+         "説明"
+        ],
+        "widths": [
+         "36mm",
+         "30mm",
+         "12mm",
+         "34mm",
+         ""
+        ],
+        "rows": [
+         [
+          "Id",
+          "int IDENTITY",
+          "不可",
+          "PK",
+          "ID"
+         ],
+         [
+          "TicketId",
+          "int",
+          "不可",
+          "FK→Tickets(Cascade)",
+          "チケット"
+         ],
+         [
+          "AuthorName",
+          "nvarchar(80)",
+          "不可",
+          "",
+          "投稿者名"
+         ],
+         [
+          "IsStaff",
+          "bit",
+          "不可",
+          "",
+          "管理者の投稿か(依頼者側の投稿と区別する)。"
+         ],
+         [
+          "IsInternal",
+          "bit",
+          "不可",
+          "",
+          "社内メモ。依頼者の照会画面には出さない。"
+         ],
+         [
+          "Body",
+          "nvarchar(max)",
+          "不可",
+          "",
+          "本文"
+         ],
+         [
+          "CreatedAt",
+          "datetime2",
+          "不可",
+          "",
+          "作成日時(UTC)"
+         ]
+        ]
+       }
+      },
+      {
+       "table": {
+        "head": [
+         "種類",
+         "名前",
+         "列"
+        ],
+        "widths": [
+         "20mm",
+         "70mm",
+         ""
+        ],
+        "rows": [
+         [
+          "索引",
+          "IX_TicketComments_TicketId_CreatedAt",
+          "TicketId, CreatedAt"
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "title": "TicketEvents(チケットの履歴)",
+     "break": false,
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "列名",
+         "型",
+         "NULL",
+         "キー",
+         "説明"
+        ],
+        "widths": [
+         "36mm",
+         "30mm",
+         "12mm",
+         "34mm",
+         ""
+        ],
+        "rows": [
+         [
+          "Id",
+          "int IDENTITY",
+          "不可",
+          "PK",
+          "ID"
+         ],
+         [
+          "TicketId",
+          "int",
+          "不可",
+          "FK→Tickets(Cascade)",
+          "チケット"
+         ],
+         [
+          "EventType",
+          "nvarchar(40)",
+          "不可",
+          "",
+          "種別(created / status / visibility など)"
+         ],
+         [
+          "Description",
+          "nvarchar(400)",
+          "不可",
+          "",
+          "説明"
+         ],
+         [
+          "ActorName",
+          "nvarchar(80)",
+          "可",
+          "",
+          "実行者"
+         ],
+         [
+          "IsVisibleToRequester",
+          "bit",
+          "不可",
+          "",
+          "依頼者にも見せる履歴か。"
+         ],
+         [
+          "CreatedAt",
+          "datetime2",
+          "不可",
+          "",
+          "作成日時(UTC)"
+         ]
+        ]
+       }
+      },
+      {
+       "table": {
+        "head": [
+         "種類",
+         "名前",
+         "列"
+        ],
+        "widths": [
+         "20mm",
+         "70mm",
+         ""
+        ],
+        "rows": [
+         [
+          "索引",
+          "IX_TicketEvents_TicketId_CreatedAt",
+          "TicketId, CreatedAt"
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "title": "ArticleTags(記事とタグの対応)",
+     "break": false,
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "列名",
+         "型",
+         "NULL",
+         "キー",
+         "説明"
+        ],
+        "widths": [
+         "36mm",
+         "30mm",
+         "12mm",
+         "34mm",
+         ""
+        ],
+        "rows": [
+         [
+          "ArticleId",
+          "int",
+          "不可",
+          "PK FK→Articles(Cascade)",
+          "記事"
+         ],
+         [
+          "TagId",
+          "int",
+          "不可",
+          "PK FK→Tags(Cascade)",
+          "タグ"
+         ]
+        ]
+       }
+      },
+      {
+       "table": {
+        "head": [
+         "種類",
+         "名前",
+         "列"
+        ],
+        "widths": [
+         "20mm",
+         "70mm",
+         ""
+        ],
+        "rows": [
+         [
+          "索引",
+          "IX_ArticleTags_TagId",
+          "TagId"
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "title": "区分値",
+     "break": false,
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "区分",
+         "値"
+        ],
+        "widths": [
+         "34mm",
+         ""
+        ],
+        "rows": [
+         [
+          "Visibility",
+          "0 公開 / 1 リンク限定 / 2 登録者限定 / 3 非公開"
+         ],
+         [
+          "ContentStatus",
+          "0 下書き / 1 公開中 / 2 アーカイブ"
+         ],
+         [
+          "TicketStatus",
+          "0 受付 / 1 内容確認中 / 2 対応中 / 3 返信待ち / 4 完了 / 5 クローズ / 6 お断り"
+         ],
+         [
+          "TicketPriority",
+          "0 低 / 1 中 / 2 高 / 3 緊急"
+         ],
+         [
+          "RequestType",
+          "0 相談 / 1 見積 / 2 開発 / 3 調査 / 4 研修 / 9 その他"
+         ],
+         [
+          "ロール",
+          "Admin / Member"
+         ]
+        ]
+       }
+      },
+      {
+       "p": "Tickets から AspNetUsers への外部キー 2 本(AssigneeId、OwnerUserId)は、両方 SET NULL にすると SQL Server が複数のカスケードパスとして拒否するため NO ACTION。利用者は削除せず無効化で運用する。"
+      }
+     ]
+    },
+    {
+     "title": "ファイル",
+     "break": false,
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "保存先",
+         "内容"
+        ],
+        "widths": [
+         "50mm",
+         ""
+        ],
+        "rows": [
+         [
+          "App_Data/attachments(Storage:AttachmentPath、コンテンツルート基準)",
+          "添付ファイルの実体。GUID 名で保存し、取得は必ずコントローラーの権限判定を通す。Path.GetFileName でパストラバーサルを防ぐ"
+         ]
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "外部インターフェース(ルート)",
+   "sections": [
+    {
+     "title": "公開側",
+     "break": false,
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "メソッド",
+         "パス",
+         "処理"
+        ],
+        "widths": [
+         "18mm",
+         "62mm",
+         ""
+        ],
+        "rows": [
+         [
+          "GET",
+          "/",
+          "トップ"
+         ],
+         [
+          "GET",
+          "/knowledge",
+          "記事一覧(q, category, tag, sort, page)"
+         ],
+         [
+          "GET",
+          "/knowledge/{slug}",
+          "記事本文"
+         ],
+         [
+          "GET",
+          "/s/{token}",
+          "リンク限定記事"
+         ],
+         [
+          "GET",
+          "/home/works, /home/about, /home/privacy",
+          "実績・プロフィール・個人情報"
+         ],
+         [
+          "GET",
+          "/home/status/{code}",
+          "ステータス画面"
+         ],
+         [
+          "GET",
+          "/home/error",
+          "例外画面(Development 以外)"
+         ],
+         [
+          "GET/POST",
+          "/request",
+          "依頼フォーム / 発行(レート制限 ticket-submit)"
+         ],
+         [
+          "GET",
+          "/request/complete",
+          "受付完了"
+         ],
+         [
+          "GET/POST",
+          "/track",
+          "照会入力 / 照会結果(track-lookup)"
+         ],
+         [
+          "POST",
+          "/track/comment",
+          "依頼者の追記(track-lookup)"
+         ],
+         [
+          "POST",
+          "/track/download",
+          "依頼者の添付取得"
+         ],
+         [
+          "GET/POST",
+          "/account/login",
+          "ログイン"
+         ],
+         [
+          "GET/POST",
+          "/account/register",
+          "メンバー登録"
+         ],
+         [
+          "POST",
+          "/account/logout",
+          "ログアウト"
+         ],
+         [
+          "GET",
+          "/account/denied",
+          "権限がありません"
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "title": "管理コンソール(/Admin、AdminOnly)",
+     "break": false,
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "メソッド",
+         "パス",
+         "処理"
+        ],
+        "widths": [
+         "18mm",
+         "62mm",
+         ""
+        ],
+        "rows": [
+         [
+          "GET",
+          "/Admin(/Dashboard)",
+          "ダッシュボード"
+         ],
+         [
+          "GET",
+          "/Admin/Tickets",
+          "一覧"
+         ],
+         [
+          "GET",
+          "/Admin/Tickets/Details/{id}",
+          "詳細"
+         ],
+         [
+          "POST",
+          "/Admin/Tickets/ChangeStatus",
+          "状態変更"
+         ],
+         [
+          "POST",
+          "/Admin/Tickets/ChangeVisibility",
+          "公開範囲"
+         ],
+         [
+          "POST",
+          "/Admin/Tickets/Comment",
+          "返信・社内メモ"
+         ],
+         [
+          "POST",
+          "/Admin/Tickets/Assign",
+          "担当・優先度"
+         ],
+         [
+          "POST",
+          "/Admin/Tickets/ReissueKey",
+          "照会キー再発行"
+         ],
+         [
+          "GET",
+          "/Admin/Tickets/Download/{id}",
+          "添付取得"
+         ],
+         [
+          "GET",
+          "/Admin/Articles",
+          "記事一覧"
+         ],
+         [
+          "GET",
+          "/Admin/Articles/Create, /Edit/{id}",
+          "作成・編集"
+         ],
+         [
+          "POST",
+          "/Admin/Articles/Save",
+          "保存"
+         ],
+         [
+          "POST",
+          "/Admin/Articles/RegenerateToken",
+          "共有 URL 再発行"
+         ],
+         [
+          "POST",
+          "/Admin/Articles/Delete",
+          "削除"
+         ],
+         [
+          "GET",
+          "/Admin/Taxonomy",
+          "カテゴリ / タグ(editCategory, editTag)"
+         ],
+         [
+          "POST",
+          "/Admin/Taxonomy/SaveCategory, DeleteCategory, SaveTag, DeleteTag",
+          "保存・削除"
+         ],
+         [
+          "GET/POST",
+          "/Admin/Offerings, /Save, /Delete",
+          "提供メニュー"
+         ],
+         [
+          "GET/POST",
+          "/Admin/Works, /Save, /Delete",
+          "実績"
+         ],
+         [
+          "GET/POST",
+          "/Admin/Skills, /Save, /Delete",
+          "スキル"
+         ],
+         [
+          "GET/POST",
+          "/Admin/Settings, /Save",
+          "サイト設定"
+         ],
+         [
+          "GET",
+          "/Admin/Members",
+          "メンバー"
+         ],
+         [
+          "POST",
+          "/Admin/Members/ToggleActive, /SetRole",
+          "有効化・ロール"
+         ],
+         [
+          "GET",
+          "/Admin/Audit",
+          "操作履歴(action, take=200)"
+         ]
+        ]
+       }
+      },
+      {
+       "p": "外部 API・外部サービスへの接続は無い(メール送信なし、CDN なし)。"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "処理仕様",
+   "sections": [
+    {
+     "title": "公開範囲の判定(VisibilityPolicy)",
+     "break": false,
+     "blocks": [
+      {
+       "code": "ListVisibleTo(viewer)   一覧用(IQueryable の絞り込み)\n  管理者   : すべて\n  メンバー : Status=公開中 かつ Visibility ∈ {公開, 登録者限定}\n  未ログイン: Status=公開中 かつ Visibility=公開\nCanView(article, viewer, shareToken)   単体用\n  管理者 → 可 / 公開中でない → 不可\n  公開 → 可、登録者限定 → メンバーなら可(未ログインは案内画面)、\n  リンク限定 → 共有トークンが固定時間比較で一致すれば可、非公開 → 不可"
+      },
+      {
+       "p": "WorkItem・Ticket にも ListVisibleTo を持つ。範囲外は 404。判定はこのクラスだけに置き、コントローラー・ビューには書かない。共有トークンは 32 文字(TokenGenerator.NewShareToken)。"
+      }
+     ]
+    },
+    {
+     "title": "Markdown と目次",
+     "break": false,
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "パイプライン",
+         "対象",
+         "設定"
+        ],
+        "widths": [
+         "24mm",
+         "36mm",
+         ""
+        ],
+        "rows": [
+         [
+          "trusted",
+          "管理者の記事",
+          "UseAdvancedExtensions(表・脚注・チェックリスト・見出し ID)+ 自動リンク"
+         ],
+         [
+          "untrusted",
+          "依頼本文・追記",
+          "DisableHtml + 自動リンク"
+         ]
+        ]
+       }
+      },
+      {
+       "p": "目次は描画済み HTML から見出しを抽出する(ExtractToc、コードブロック内は除外)。外部リンクに target=_blank rel=noopener noreferrer を付ける。Excerpt で要約を作る。"
+      }
+     ]
+    },
+    {
+     "title": "その他の処理",
+     "break": false,
+     "blocks": [
+      {
+       "ul": [
+        "スラッグ(Slugger.ToSlug): 半角英小文字・数字・ハイフンに正規化、最大 80 文字。日本語のみでも空にしない。",
+        "表示書式(Fmt): UTC をサーバーのローカル時刻で yyyy/MM/dd(HH:mm)、相対時刻、容量。",
+        "閲覧数: 本文表示時に直接 UPDATE で加算(UpdatedAt を動かさない)。",
+        "初期データ(DbSeeder): 各投入は既に 1 件でもあればスキップ。サンプル依頼は IssueAsync で発行し、許可された遷移をたどって目的の状態にし、2 件は要約付きで公開にする。"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "非機能",
+   "sections": [
+    {
+     "title": "セキュリティ",
+     "break": false,
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "観点",
+         "実装"
+        ],
+        "widths": [
+         "30mm",
+         ""
+        ],
+        "rows": [
+         [
+          "認証",
+          "Identity + Cookie(ithub.auth、HttpOnly、SameSite=Lax、8 時間スライド)。パスワード 8 文字以上・記号不要、10 回失敗でロックアウト"
+         ],
+         [
+          "認可",
+          "AdminControllerBase に [Area(\"Admin\")][Authorize(Policy=\"AdminOnly\")] を付け全管理コントローラーが継承"
+         ],
+         [
+          "CSRF",
+          "全 POST に ValidateAntiForgeryToken"
+         ],
+         [
+          "連投制限",
+          "ticket-submit 5 回 / 10 分、track-lookup 20 回 / 10 分(IP ごとの固定ウィンドウ、超過は 429)"
+         ],
+         [
+          "XSS",
+          "Razor の標準エスケープ。HtmlEncoder は全 Unicode 許可(日本語を数値参照にしない)。外部入力の Markdown は生 HTML 禁止"
+         ],
+         [
+          "秘匿値",
+          "照会キーは SHA-256 のみ保存。照会キー・共有トークンは固定時間比較"
+         ],
+         [
+          "情報の伏せ方",
+          "権限外は 404、照会失敗の理由を伝えない、ログイン失敗の理由を伝えない"
+         ],
+         [
+          "ヘッダー",
+          "X-Content-Type-Options: nosniff、Referrer-Policy: strict-origin-when-cross-origin、X-Frame-Options: SAMEORIGIN"
+         ],
+         [
+          "HTTPS",
+          "Development 以外で UseHttpsRedirection と HSTS"
+         ],
+         [
+          "戻り先",
+          "ログイン後の戻り先は Url.IsLocalUrl で検証"
+         ],
+         [
+          "監査",
+          "公開範囲変更、権限操作、キー再発行、記事削除を AuditLogs に記録"
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "title": "エラー処理・ログ・性能",
+     "break": false,
+     "blocks": [
+      {
+       "ul": [
+        "Development は開発者例外ページ、それ以外は /home/error。404・429 などは /home/status/{code}。",
+        "ログは ASP.NET Core 標準(既定 Information、EF のコマンドは Warning)。",
+        "コマンドタイムアウト 60 秒。EnableRetryOnFailure は採番の明示トランザクションと併用できないため使わない。",
+        "単一ノード前提(採番とレート制限はプロセス内)。"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "設定",
+   "sections": [
+    {
+     "title": "appsettings.json",
+     "break": false,
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "キー",
+         "既定値",
+         "説明"
+        ],
+        "widths": [
+         "50mm",
+         "52mm",
+         ""
+        ],
+        "rows": [
+         [
+          "ConnectionStrings:Default",
+          "Server=(localdb)\\ItHub;Database=ItHubDb;Trusted_Connection=True;MultipleActiveResultSets=true;TrustServerCertificate=True",
+          "接続文字列(Windows 認証)"
+         ],
+         [
+          "Seed:AdminEmail / AdminDisplayName",
+          "admin@localhost / サイト管理者",
+          "初期管理者(初回のみ)"
+         ],
+         [
+          "Seed:AdminPassword",
+          "(本書では伏せる)",
+          "初期管理者のパスワード"
+         ],
+         [
+          "Seed:MemberEmail / MemberDisplayName",
+          "member@localhost / テストメンバー",
+          "初期メンバー"
+         ],
+         [
+          "Seed:MemberPassword",
+          "(本書では伏せる)",
+          "初期メンバーのパスワード"
+         ],
+         [
+          "Storage:AttachmentPath",
+          "App_Data/attachments",
+          "添付の保存先"
+         ],
+         [
+          "RateLimits:TicketSubmitPerWindow",
+          "5",
+          "依頼フォームの上限"
+         ],
+         [
+          "RateLimits:TrackLookupPerWindow",
+          "20",
+          "照会の上限"
+         ],
+         [
+          "RateLimits:WindowMinutes",
+          "10",
+          "ウィンドウ(分)"
+         ],
+         [
+          "Logging:LogLevel",
+          "Default=Information ほか",
+          "ログレベル"
+         ],
+         [
+          "AllowedHosts",
+          "*",
+          "許可ホスト"
+         ]
+        ]
+       }
+      },
+      {
+       "p": "launchSettings.json は ItHub.Web(https 7285 / http 5285、Development)。表示文言は DB の SiteSettings(サイト設定画面)で管理する。"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "ビルド・配置・運用",
+   "sections": [
+    {
+     "title": "スクリプト",
+     "break": false,
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "ファイル",
+         "内容"
+        ],
+        "widths": [
+         "30mm",
+         ""
+        ],
+        "rows": [
+         [
+          "start.cmd",
+          "インスタンス確認・作成 → dotnet build → ブラウザーを開いて dotnet run --urls http://localhost:5285"
+         ],
+         [
+          "test.cmd",
+          "インスタンスを起動して dotnet test"
+         ],
+         [
+          "reset-db.cmd",
+          "確認(Y/N)後に dotnet ef database drop -f(dotnet-ef ツールが必要)"
+         ],
+         [
+          "stop-db.cmd",
+          "sqllocaldb stop ItHub"
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "title": "IaaS 配置の方針(設計書による)",
+     "break": false,
+     "blocks": [
+      {
+       "ul": [
+        "VM 1 台にリバースプロキシ(HTTPS 終端)・ItHub.Web(Production、サービス常駐)・SQL Server Express / Standard を同居。",
+        "初期パスワードは環境変数やユーザーシークレットへ移し初回ログイン後に変更。",
+        "DB と App_Data/attachments を日次バックアップ。",
+        "サンプルの記事・実績・依頼を削除または差し替え、連絡先を実在のものにする。",
+        "管理画面は IP 制限や別ポートでの提供も検討。"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "テスト",
+   "sections": [
+    {
+     "title": "テストの構成",
+     "break": false,
+     "blocks": [
+      {
+       "p": "tests/ItHub.Tests(xUnit)に 110 件(Fact 74、Theory 8 の InlineData 36)。単体テストは SQLite インメモリ、統合テストは WebApplicationFactory で ItHubDb_Test を使い、連投制限は上限だけ引き上げる。"
+      },
+      {
+       "table": {
+        "head": [
+         "テストファイル",
+         "件数",
+         "内容"
+        ],
+        "widths": [
+         "46mm",
+         "12mm",
+         ""
+        ],
+        "rows": [
+         [
+          "VisibilityPolicyTests",
+          "14",
+          "未ログイン / メンバー / 管理者 × 4 段階の絞り込みと閲覧可否、下書き、共有トークン"
+         ],
+         [
+          "TicketServiceTests",
+          "26",
+          "月次採番のリセットと連番、重複なし、発行直後は非公開+受付、キーのハッシュ保存・正規化・再発行、状態遷移、公開時の要約必須"
+         ],
+         [
+          "SupportingServiceTests",
+          "40",
+          "トークン生成、スラッグ、Markdown の生 HTML 抑止・目次、書式、添付判定"
+         ],
+         [
+          "AccessControlTests",
+          "14",
+          "公開ページ 200、非公開 404、登録者限定の案内、一覧の絞り込み、共有 URL、管理画面のリダイレクト・拒否、個人情報非表示"
+         ],
+         [
+          "TicketFlowTests",
+          "9",
+          "発行 → 表示 → 照会、キー誤り、社内メモ非表示、必須と同意、CSRF 400、自動投稿よけ"
+         ],
+         [
+          "AdminOperationTests",
+          "6",
+          "メンバーの閲覧範囲、公開範囲切替の反映、要約なしの拒否、監査ログ"
+         ],
+         [
+          "UnitTest1",
+          "1",
+          "(雛形)"
+         ]
+        ]
+       }
+      },
+      {
+       "p": "件数は [Fact]・[InlineData] を数えて README・設計書の 110 件と一致することを確認した。本書作成時にテストは実行していない。"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "制約事項・既知の課題",
+   "sections": [
+    {
+     "title": "制約事項",
+     "break": false,
+     "blocks": [
+      {
+       "ul": [
+        "メール送信は未実装。",
+        "全文検索は LIKE。",
+        "クライアント側検証なし。",
+        "利用者の削除機能なし(無効化で運用)。",
+        "依頼フォームの添付は 1 件のみ、記事への画像アップロード UI なし。",
+        "日本語のみ、単一ノード前提。",
+        "初期パスワードが appsettings.json に平文で記載されている(公開前に変更が必要)。"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "本書作成時の確認事項",
+     "break": false,
+     "blocks": [
+      {
+       "ul": [
+        "受付完了画面と照会結果画面は、チケット発行または照会キーの再発行(状態を変える操作)が必要なため撮影していない。",
+        "Home/Error は Development 環境では表示されないため撮影していない。",
+        "reset-db.cmd は dotnet ef(dotnet-ef ツール)を使うため、ツールが未導入の環境では動かない。"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "ソースファイル一覧",
+   "appendix": true,
+   "sections": [
+    {
+     "title": "ファイルと役割(src/ItHub.Web 配下)",
+     "break": false,
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "ファイル",
+         "役割"
+        ],
+        "widths": [
+         "70mm",
+         ""
+        ],
+        "rows": [
+         [
+          "Program.cs",
+          "DB・Identity・Cookie・ポリシー・サービス登録、HtmlEncoder、レート制限、ヘッダー、ルート、起動時シード"
+         ],
+         [
+          "Models/*.cs",
+          "AppUser、記事・カテゴリ・タグ・提供メニュー・実績・スキル・設定・監査、チケット関連、列挙体、日本語表示名"
+         ],
+         [
+          "Data/AppDbContext.cs",
+          "マッピング・索引・外部キー・UpdatedAt 自動設定"
+         ],
+         [
+          "Data/DbSeeder.cs",
+          "マイグレーション適用と初期データ"
+         ],
+         [
+          "Services/VisibilityPolicy.cs",
+          "公開範囲の判定"
+         ],
+         [
+          "Services/ViewerContext.cs",
+          "閲覧者の権限"
+         ],
+         [
+          "Services/TicketService.cs",
+          "採番・発行・照会・状態遷移・公開範囲・キー再発行"
+         ],
+         [
+          "Services/TokenGenerator.cs",
+          "共有トークン・照会キー・ハッシュ・検証"
+         ],
+         [
+          "Services/MarkdownService.cs",
+          "Markdown 描画・目次・要約"
+         ],
+         [
+          "Services/AttachmentStore.cs",
+          "添付の判定と保存"
+         ],
+         [
+          "Services/SiteSettingsService.cs",
+          "表示文言"
+         ],
+         [
+          "Services/AuditService.cs",
+          "監査ログ"
+         ],
+         [
+          "Services/Slugger.cs, Fmt.cs",
+          "スラッグ・表示書式"
+         ],
+         [
+          "Controllers/HomeController.cs",
+          "PublicControllerBase とトップ・実績・プロフィール・個人情報・ステータス・エラー"
+         ],
+         [
+          "Controllers/KnowledgeController.cs",
+          "記事一覧・本文・共有リンク"
+         ],
+         [
+          "Controllers/RequestController.cs",
+          "依頼フォーム・完了"
+         ],
+         [
+          "Controllers/TrackController.cs",
+          "照会・追記・添付取得"
+         ],
+         [
+          "Controllers/AccountController.cs",
+          "ログイン・登録・ログアウト・権限なし"
+         ],
+         [
+          "Areas/Admin/Controllers/*.cs",
+          "管理コンソール(基底・ダッシュボード・チケット・記事・分類/提供/実績/スキル・設定/メンバー/監査)"
+         ],
+         [
+          "Views/, Areas/Admin/Views/, ViewModels/",
+          "画面と入出力モデル"
+         ],
+         [
+          "wwwroot/css/site.css, js/site.js",
+          "デザイン(ダーク/ライト)、テーマ切替・コピー等"
+         ]
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
